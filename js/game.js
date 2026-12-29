@@ -220,18 +220,24 @@
   function renderLevelGrid() {
     levelGrid.innerHTML = "";
     LEVELS.forEach((lv, i) => {
+      const unlocked = i === 0 || (levelStars[LEVELS[i - 1].id] || 0) > 0;
       const tile = document.createElement("button");
-      tile.className = "level-tile" + (i === currentLevelIdx ? " current" : "");
+      tile.className =
+        "level-tile" +
+        (i === currentLevelIdx ? " current" : "") +
+        (unlocked ? "" : " locked");
       const stars = levelStars[lv.id] || 0;
-      const starStr = "★".repeat(stars) + "☆".repeat(3 - stars);
+      const starStr = unlocked ? "★".repeat(stars) + "☆".repeat(3 - stars) : "LOCKED";
       tile.innerHTML = `
-        <div class="level-num">SURVEY 0${lv.id}</div>
+        <div class="level-num">SURVEY ${String(lv.id).padStart(2, "0")}</div>
         <div class="level-name">${lv.name}</div>
         <div class="level-stars">${starStr}</div>
       `;
-      tile.addEventListener("click", () => {
-        loadLevel(i);
-      });
+      if (unlocked) {
+        tile.addEventListener("click", () => {
+          loadLevel(i);
+        });
+      }
       levelGrid.appendChild(tile);
     });
   }

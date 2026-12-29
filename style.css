@@ -463,6 +463,18 @@ html, body {
   box-shadow: 0 0 0 1px var(--laser-glow);
 }
 
+.level-tile.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: rgba(158, 176, 196, 0.22);
+}
+
+.level-tile.locked:hover {
+  transform: none;
+  background: rgba(15, 22, 32, 0.78);
+  border-color: rgba(158, 176, 196, 0.22);
+}
+
 .level-num {
   font-family: ui-monospace, monospace;
   font-size: 11px;

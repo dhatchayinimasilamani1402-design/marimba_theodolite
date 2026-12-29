@@ -272,4 +272,37 @@ window.LEVELS = [
       { x: 780, y: 268 },
     ],
   },
+  {
+    id: 12,
+    name: "Grand Amphitheater",
+    hint: "Finale: Calibrate (C) to C5 (key 6), construct multiple laser viaducts across 6 pylons, and silence the hall!",
+    parShots: 2,
+    viaductBudget: 5,
+    theodolite: { x: 95, y: 430, defaultAngle: -46, defaultPower: 0.78 },
+    bell: { x: 905, y: 175, r: 32, requiredPitch: 5 }, // C5
+    platforms: [
+      { x: 24, y: 458, w: 145, h: 34, type: "stone" },
+      { x: 230, y: 390, w: 115, h: 22, type: "stone" },
+      { x: 435, y: 325, w: 115, h: 22, type: "stone" },
+      { x: 635, y: 260, w: 115, h: 22, type: "stone" },
+      { x: 825, y: 218, w: 155, h: 32, type: "stone" },
+    ],
+    dampZones: [
+      { x: 215, y: 275, w: 130, h: 110, dampFactor: 0.24, moving: true, axis: "y", amp: 34, speed: 1.7, phase: 0.4 },
+      { x: 425, y: 210, w: 130, h: 110, dampFactor: 0.22, moving: true, axis: "x", amp: 35, speed: 1.5, phase: 1.8 },
+      { x: 625, y: 145, w: 130, h: 110, dampFactor: 0.24, moving: true, axis: "y", amp: 32, speed: 1.9, phase: 2.9 },
+    ],
+    sentries: [
+      { x: 365, y: 165, hearingRadius: 120, sensitivity: 0.92, patrol: true, axis: "x", amp: 65, speed: 1.25, phase: 0.2 },
+      { x: 755, y: 405, hearingRadius: 135, sensitivity: 0.92, patrol: true, axis: "x", amp: 70, speed: 1.15, phase: 1.7 },
+    ],
+    anchors: [
+      { x: 170, y: 455 },
+      { x: 345, y: 390 },
+      { x: 435, y: 325 },
+      { x: 550, y: 325 },
+      { x: 635, y: 260 },
+      { x: 825, y: 218 },
+    ],
+  },
 ];

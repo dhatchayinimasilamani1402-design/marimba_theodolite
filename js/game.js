@@ -662,6 +662,17 @@
       ctx.fill();
     }
 
+    // Floating golden ambient stage dust motes
+    for (let i = 0; i < 16; i++) {
+      const dx = (i * 73 + Math.sin(time * 0.4 + i) * 28) % WORLD_W;
+      const dy = (WORLD_H - ((time * (6 + (i % 4) * 3) + i * 49) % WORLD_H));
+      const a = 0.12 + 0.14 * Math.sin(time * 1.8 + i * 2.1);
+      ctx.fillStyle = `rgba(242, 207, 139, ${a})`;
+      ctx.beginPath();
+      ctx.arc(dx, dy, 1.4 + (i % 2) * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     // Fine border
     ctx.strokeStyle = "rgba(217, 168, 92, 0.25)";
     ctx.lineWidth = 2;

@@ -214,6 +214,37 @@ window.LEVELS = [
   },
   {
     id: 10,
+    name: "Resonance Maze",
+    hint: "Tune to G4 (key 4). Thread laser viaducts through the stone baffles past patrolling sentries and off-beat dampeners!",
+    parShots: 2,
+    viaductBudget: 4,
+    theodolite: { x: 100, y: 420, defaultAngle: -44, defaultPower: 0.75 },
+    bell: { x: 890, y: 205, r: 30, requiredPitch: 3 }, // G4
+    platforms: [
+      { x: 26, y: 448, w: 145, h: 34, type: "stone" },
+      { x: 265, y: 170, w: 36, h: 195, type: "stone" },
+      { x: 485, y: 270, w: 38, h: 210, type: "stone" },
+      { x: 695, y: 120, w: 36, h: 190, type: "stone" },
+      { x: 810, y: 248, w: 160, h: 32, type: "stone" },
+    ],
+    dampZones: [
+      { x: 315, y: 260, w: 155, h: 120, dampFactor: 0.24, moving: true, axis: "y", amp: 38, speed: 1.85, phase: 0.6 },
+      { x: 540, y: 220, w: 145, h: 115, dampFactor: 0.22, moving: true, axis: "x", amp: 28, speed: 1.55, phase: 2.0 },
+    ],
+    sentries: [
+      { x: 390, y: 145, hearingRadius: 120, sensitivity: 0.90, patrol: true, axis: "x", amp: 55, speed: 1.25, phase: 0.3 },
+      { x: 615, y: 425, hearingRadius: 125, sensitivity: 0.90, patrol: true, axis: "x", amp: 60, speed: 1.15, phase: 1.9 },
+    ],
+    anchors: [
+      { x: 185, y: 430 },
+      { x: 315, y: 395 },
+      { x: 470, y: 235 },
+      { x: 615, y: 345 },
+      { x: 795, y: 260 },
+    ],
+  },
+  {
+    id: 11,
     name: "Grand Conservatory",
     hint: "Finale: Tune to C5 (key 6), construct laser viaducts, and keep the sentries calm.",
     parShots: 2,

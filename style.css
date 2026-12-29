@@ -257,6 +257,147 @@ html, body {
   margin-right: 4px;
 }
 
+/* Percussion Main Menu */
+.percussion-menu {
+  padding-top: 22px;
+  border-color: rgba(217, 168, 92, 0.58);
+}
+
+.marimba-motif {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  height: 50px;
+  margin-bottom: 12px;
+}
+
+.marimba-motif span {
+  display: block;
+  width: 24px;
+  height: var(--bar-h);
+  border-radius: 5px 5px 3px 3px;
+  background: linear-gradient(180deg, var(--bar-c) 0%, rgba(20, 16, 12, 0.85) 140%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 310px;
+  margin: 0 auto;
+}
+
+.menu-primary {
+  width: 100%;
+  padding: 12px 24px;
+  font-size: 15px;
+}
+
+.menu-btn {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(217, 168, 92, 0.42);
+  color: var(--ivory);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.menu-btn:hover {
+  background: rgba(217, 168, 92, 0.16);
+  border-color: var(--brass-bright);
+  transform: translateY(-1px);
+}
+
+.menu-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* How to Play & Settings */
+.info-card {
+  max-width: 560px;
+  text-align: left;
+}
+
+.howto-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.howto-item {
+  display: flex;
+  gap: 12px;
+  background: rgba(15, 22, 32, 0.72);
+  border: 1px solid rgba(217, 168, 92, 0.24);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.howto-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(217, 168, 92, 0.16);
+  border: 1px solid rgba(217, 168, 92, 0.4);
+  color: var(--brass-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.howto-item h3 {
+  font-size: 13px;
+  color: var(--ivory);
+  margin-bottom: 4px;
+}
+
+.howto-item p {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: rgba(15, 22, 32, 0.72);
+  border: 1px solid rgba(217, 168, 92, 0.24);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--ivory);
+}
+
+.setting-row input[type="range"] {
+  width: 160px;
+  accent-color: var(--brass);
+}
+
+.setting-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--laser);
+  cursor: pointer;
+}
+
 /* Level Select */
 .levels-card {
   max-width: 600px;

@@ -47,36 +47,34 @@
       <!-- Subtle floating hint -->
       <div id="hint-banner"></div>
 
-      <!-- Title / Percussion Main Menu Overlay -->
+      <!-- Title Overlay (Percussion-Themed Main Menu) -->
       <div id="overlay-title" class="overlay visible">
-        <div class="overlay-card title-card">
-          <div class="marimba-crest" aria-hidden="true">
-            <span class="mbar mbar-1"></span>
-            <span class="mbar mbar-2"></span>
-            <span class="mbar mbar-3"></span>
-            <span class="mbar mbar-4"></span>
-            <span class="mbar mbar-5"></span>
-            <span class="mbar mbar-6"></span>
+        <div class="overlay-card title-card percussion-menu">
+          <div class="marimba-motif" aria-hidden="true">
+            <span style="--bar-h:46px;--bar-c:#e07a5f"></span>
+            <span style="--bar-h:41px;--bar-c:#e89d65"></span>
+            <span style="--bar-h:36px;--bar-c:#f2c16b"></span>
+            <span style="--bar-h:31px;--bar-c:#95c98a"></span>
+            <span style="--bar-h:27px;--bar-c:#6ec7c0"></span>
+            <span style="--bar-h:23px;--bar-c:#7ca8ea"></span>
           </div>
           <div class="crest">
             <span class="crest-line"></span>
-            <span class="crest-sym">ACOUSTIC SURVEY</span>
+            <span class="crest-sym">✦</span>
             <span class="crest-line"></span>
           </div>
           <h1>MARIMBA<br />THEODOLITE</h1>
           <p class="subtitle">
             Sight the brass theodolite, tune your mallet pitch, construct laser viaducts, and slip resonant chimes past sound-sensitive sentries.
           </p>
-
-          <div class="menu-stack">
-            <button id="btn-start" class="primary-btn menu-btn-main">▶ Play</button>
-            <div class="menu-row-sub">
-              <button id="btn-menu-levels" class="menu-btn">Level Selection</button>
+          <div class="menu-actions">
+            <button id="btn-start" class="primary-btn menu-primary">Play</button>
+            <button id="btn-menu-levels" class="menu-btn">Level Selection</button>
+            <div class="menu-split">
               <button id="btn-menu-howto" class="menu-btn">How to Play</button>
               <button id="btn-menu-settings" class="menu-btn">Settings</button>
             </div>
           </div>
-
           <div class="legend-row">
             <span><strong>1–6</strong> Mallet Pitch</span>
             <span><strong>A</strong> Aim</span>
@@ -95,31 +93,31 @@
           </div>
           <div class="howto-grid">
             <div class="howto-item">
-              <span class="howto-icon">∠</span>
+              <div class="howto-icon">∠</div>
               <div>
-                <strong>Theodolite Aiming (A)</strong>
-                <p>Drag on the canvas to adjust angle and launch power. Press <code>Space</code> or click Fire to launch a mallet orb.</p>
+                <h3>Theodolite Aim</h3>
+                <p>In <strong>Aim (A)</strong> mode, drag on the canvas to set angle and power. Press <strong>Space</strong> or <strong>Fire</strong> to launch.</p>
               </div>
             </div>
             <div class="howto-item">
-              <span class="howto-icon">♪</span>
+              <div class="howto-icon">♫</div>
               <div>
-                <strong>Mallet Pitch (1–6)</strong>
-                <p>Each marimba note (C4–C5) has its own bounce, volume, and color. Pitch-locked bells only open for the matching note.</p>
+                <h3>Mallet Pitch (1–6)</h3>
+                <p>Tune from <strong>C4</strong> to <strong>C5</strong>. Higher pitches bounce higher and generate softer acoustic waves. Match pitch-locked bells!</p>
               </div>
             </div>
             <div class="howto-item">
-              <span class="howto-icon">◈</span>
+              <div class="howto-icon">◈</div>
               <div>
-                <strong>Laser Viaducts (B)</strong>
-                <p>Drag between glowing cyan pylon anchors to construct reflective laser bridges within your level budget.</p>
+                <h3>Laser Viaducts</h3>
+                <p>In <strong>Viaduct (B)</strong> mode, drag between glowing cyan pylons to construct bouncy laser bridges.</p>
               </div>
             </div>
             <div class="howto-item">
-              <span class="howto-icon">◌</span>
+              <div class="howto-icon">◎</div>
               <div>
-                <strong>Dampness & Sentries</strong>
-                <p>Green velvet zones muffle sound waves. Keep noise low so sound-sensitive sentries don't fill their alert ring.</p>
+                <h3>Dampness & Sentries</h3>
+                <p>Green velvet zones muffle sound. Keep bounces quiet inside sentry hearing rings or they will alert!</p>
               </div>
             </div>
           </div>
@@ -135,14 +133,22 @@
           </div>
           <div class="settings-list">
             <label class="setting-row">
-              <span>Master Audio</span>
-              <input type="checkbox" id="chk-audio" checked />
+              <span>Master Volume</span>
+              <input id="setting-volume" type="range" min="0" max="100" value="80" />
             </label>
             <label class="setting-row">
-              <span>Trajectory Preview Arc</span>
-              <input type="checkbox" id="chk-trajectory" checked />
+              <span>Audio Enabled</span>
+              <input id="setting-audio" type="checkbox" checked />
             </label>
-            <div class="setting-row">
+            <label class="setting-row">
+              <span>Show Trajectory Guide</span>
+              <input id="setting-trajectory" type="checkbox" checked />
+            </label>
+            <label class="setting-row">
+              <span>Show Acoustic Wave Rings</span>
+              <input id="setting-waves" type="checkbox" checked />
+            </label>
+            <div class="setting-row setting-actions">
               <span>Survey Progress</span>
               <button id="btn-reset-progress" class="hud-btn subtle">Reset Stars</button>
             </div>

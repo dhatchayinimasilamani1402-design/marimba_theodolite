@@ -22,13 +22,26 @@
 
   const overlayTitle = document.getElementById("overlay-title");
   const overlayLevels = document.getElementById("overlay-levels");
+  const overlayHowto = document.getElementById("overlay-howto");
+  const overlaySettings = document.getElementById("overlay-settings");
   const overlayWin = document.getElementById("overlay-win");
   const overlayFail = document.getElementById("overlay-fail");
   const levelGrid = document.getElementById("level-grid");
 
   const btnStart = document.getElementById("btn-start");
+  const btnMenu = document.getElementById("btn-menu");
+  const btnMenuLevels = document.getElementById("btn-menu-levels");
+  const btnMenuHowto = document.getElementById("btn-menu-howto");
+  const btnMenuSettings = document.getElementById("btn-menu-settings");
+  const btnCloseHowto = document.getElementById("btn-close-howto");
+  const btnCloseSettings = document.getElementById("btn-close-settings");
   const btnLevels = document.getElementById("btn-levels");
   const btnCloseLevels = document.getElementById("btn-close-levels");
+  const settingVolume = document.getElementById("setting-volume");
+  const settingAudio = document.getElementById("setting-audio");
+  const settingTrajectory = document.getElementById("setting-trajectory");
+  const settingWaves = document.getElementById("setting-waves");
+  const btnResetProgress = document.getElementById("btn-reset-progress");
   const btnReset = document.getElementById("btn-reset");
   const btnMute = document.getElementById("btn-mute");
   const btnModeAim = document.getElementById("btn-mode-aim");
@@ -55,7 +68,11 @@
   let sentries = [];
   let bellPulse = 0;
   let gameState = "title"; // "title" | "playing" | "win" | "fail"
-  let levelStars = {}; // id -> 1..3
+  let levelStars = JSON.parse(localStorage.getItem("mt_stars") || "{}"); // id -> 1..3
+  let settings = Object.assign(
+    { volume: 0.8, showTrajectory: true, showWaves: true },
+    JSON.parse(localStorage.getItem("mt_settings") || "{}")
+  );
   let time = 0;
 
   // Pointer / Interaction
@@ -157,6 +174,8 @@
   function hideAllOverlays() {
     overlayTitle.classList.remove("visible");
     overlayLevels.classList.remove("visible");
+    overlayHowto.classList.remove("visible");
+    overlaySettings.classList.remove("visible");
     overlayWin.classList.remove("visible");
     overlayFail.classList.remove("visible");
   }
@@ -253,6 +272,7 @@
     sound.playVictory();
     const earned = shots <= level.parShots ? 3 : shots <= level.parShots + 1 ? 2 : 1;
     levelStars[level.id] = Math.max(levelStars[level.id] || 0, earned);
+    localStorage.setItem("mt_stars", JSON.stringify(levelStars));
     document.getElementById("win-level-name").textContent = `${level.id}. ${level.name}`;
     document.getElementById("win-stars").textContent = "★".repeat(earned) + "☆".repeat(3 - earned);
     document.getElementById("win-stats").textContent =
@@ -642,7 +662,7 @@
     ctx.textBaseline = "alphabetic";
 
     // Trajectory Preview (when aiming)
-    if (gameState === "playing" && mode === "aim") {
+    if (gameState === "playing" && mode === "aim" && settings.showTrajectory) {
       const rad = (aimAngleDeg * Math.PI) / 180;
       const speed = 260 + aimPower * (MAX_SPEED - 260);
       let px = level.theodolite.x + Math.cos(rad) * 38;
@@ -700,14 +720,16 @@
     ctx.stroke();
 
     // Acoustic waves
-    for (const w of waves) {
-      ctx.beginPath();
-      ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
-      ctx.strokeStyle = w.color;
-      ctx.globalAlpha = Math.max(0, w.alpha);
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-      ctx.globalAlpha = 1;
+    if (settings.showWaves) {
+      for (const w of waves) {
+        ctx.beginPath();
+        ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+        ctx.strokeStyle = w.color;
+        ctx.globalAlpha = Math.max(0, w.alpha);
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
     }
 
     // Active balls
@@ -832,7 +854,64 @@
   // UI Buttons
   btnStart.addEventListener("click", () => {
     sound.ensureContext();
-    loadLevel(0);
+    loadLevel(currentLevelIdx);
+  });
+
+  btnMenu.addEventListener("click", () => {
+    hideAllOverlays();
+    gameState = "title";
+    overlayTitle.classList.add("visible");
+  });
+
+  btnMenuLevels.addEventListener("click", () => {
+    renderLevelGrid();
+    overlayLevels.classList.add("visible");
+  });
+
+  btnMenuHowto.addEventListener("click", () => {
+    overlayHowto.classList.add("visible");
+  });
+
+  btnCloseHowto.addEventListener("click", () => {
+    overlayHowto.classList.remove("visible");
+  });
+
+  btnMenuSettings.addEventListener("click", () => {
+    settingVolume.value = Math.round(settings.volume * 100);
+    settingAudio.checked = !sound.muted;
+    settingTrajectory.checked = settings.showTrajectory;
+    settingWaves.checked = settings.showWaves;
+    overlaySettings.classList.add("visible");
+  });
+
+  btnCloseSettings.addEventListener("click", () => {
+    overlaySettings.classList.remove("visible");
+  });
+
+  settingVolume.addEventListener("input", () => {
+    settings.volume = parseInt(settingVolume.value, 10) / 100;
+    localStorage.setItem("mt_settings", JSON.stringify(settings));
+  });
+
+  settingAudio.addEventListener("change", () => {
+    sound.muted = !settingAudio.checked;
+    btnMute.textContent = sound.muted ? "Muted" : "Audio On";
+  });
+
+  settingTrajectory.addEventListener("change", () => {
+    settings.showTrajectory = settingTrajectory.checked;
+    localStorage.setItem("mt_settings", JSON.stringify(settings));
+  });
+
+  settingWaves.addEventListener("change", () => {
+    settings.showWaves = settingWaves.checked;
+    localStorage.setItem("mt_settings", JSON.stringify(settings));
+  });
+
+  btnResetProgress.addEventListener("click", () => {
+    levelStars = {};
+    localStorage.removeItem("mt_stars");
+    renderLevelGrid();
   });
 
   btnLevels.addEventListener("click", () => {

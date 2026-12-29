@@ -28,6 +28,7 @@
   const overlayLevels = document.getElementById("overlay-levels");
   const overlayHowto = document.getElementById("overlay-howto");
   const overlaySettings = document.getElementById("overlay-settings");
+  const overlayPause = document.getElementById("overlay-pause");
   const overlayWin = document.getElementById("overlay-win");
   const overlayFail = document.getElementById("overlay-fail");
   const levelGrid = document.getElementById("level-grid");
@@ -47,6 +48,11 @@
   const settingWaves = document.getElementById("setting-waves");
   const btnResetProgress = document.getElementById("btn-reset-progress");
   const btnReset = document.getElementById("btn-reset");
+  const btnPause = document.getElementById("btn-pause");
+  const btnPauseResume = document.getElementById("btn-pause-resume");
+  const btnPauseRestart = document.getElementById("btn-pause-restart");
+  const btnPauseSettings = document.getElementById("btn-pause-settings");
+  const btnPauseMenu = document.getElementById("btn-pause-menu");
   const btnMute = document.getElementById("btn-mute");
   const btnModeAim = document.getElementById("btn-mode-aim");
   const btnModeBuild = document.getElementById("btn-mode-build");
@@ -181,8 +187,19 @@
     overlayLevels.classList.remove("visible");
     overlayHowto.classList.remove("visible");
     overlaySettings.classList.remove("visible");
+    overlayPause.classList.remove("visible");
     overlayWin.classList.remove("visible");
     overlayFail.classList.remove("visible");
+  }
+
+  function togglePause() {
+    if (gameState === "playing") {
+      gameState = "paused";
+      overlayPause.classList.add("visible");
+    } else if (gameState === "paused") {
+      gameState = "playing";
+      overlayPause.classList.remove("visible");
+    }
   }
 
   function updateHUD() {
@@ -1275,6 +1292,8 @@
         }
         updateHUD();
       }
+    } else if (e.key.toLowerCase() === "p" || e.code === "Escape") {
+      togglePause();
     } else if (e.key.toLowerCase() === "r") {
       if (gameState !== "title") loadLevel(currentLevelIdx);
     } else if (e.key.toLowerCase() === "m") {
@@ -1364,6 +1383,21 @@
   });
 
   btnReset.addEventListener("click", () => loadLevel(currentLevelIdx));
+  btnPause.addEventListener("click", togglePause);
+  btnPauseResume.addEventListener("click", togglePause);
+  btnPauseRestart.addEventListener("click", () => loadLevel(currentLevelIdx));
+  btnPauseSettings.addEventListener("click", () => {
+    settingVolume.value = Math.round(settings.volume * 100);
+    settingAudio.checked = !sound.muted;
+    settingTrajectory.checked = settings.showTrajectory;
+    settingWaves.checked = settings.showWaves;
+    overlaySettings.classList.add("visible");
+  });
+  btnPauseMenu.addEventListener("click", () => {
+    hideAllOverlays();
+    gameState = "title";
+    overlayTitle.classList.add("visible");
+  });
 
   btnMute.addEventListener("click", () => {
     const muted = sound.toggleMute();

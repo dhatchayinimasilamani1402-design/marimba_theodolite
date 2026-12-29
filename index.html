@@ -51,6 +51,7 @@
       </div>
 
       <div class="hud-group">
+        <button id="btn-pause" class="hud-btn" title="Pause (P / Esc)">Pause</button>
         <button id="btn-reset" class="hud-btn" title="Reset Level (R)">Reset</button>
         <button id="btn-mute" class="hud-btn" title="Toggle Audio (M)">Audio On</button>
       </div>
@@ -180,6 +181,23 @@
             <button id="btn-close-levels" class="hud-btn">Close</button>
           </div>
           <div id="level-grid"></div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="overlay-pause" class="overlay">
+        <div class="overlay-card result-card">
+          <div class="result-badge win-badge">SURVEY PAUSED</div>
+          <h2>Paused</h2>
+          <p class="result-sub">Take a moment to check your sight angle, pitch calibration, or settings.</p>
+          <div class="menu-actions">
+            <button id="btn-pause-resume" class="primary-btn menu-primary">Resume</button>
+            <button id="btn-pause-restart" class="menu-btn">Restart Survey</button>
+            <div class="menu-split">
+              <button id="btn-pause-settings" class="menu-btn">Settings</button>
+              <button id="btn-pause-menu" class="menu-btn">Main Menu</button>
+            </div>
+          </div>
         </div>
       </div>
 

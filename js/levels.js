@@ -58,6 +58,27 @@ window.LEVELS = [
   },
   {
     id: 4,
+    name: "Twin Angles",
+    hint: "A wider chasm with four alignment pylons. Construct twin-angled laser viaducts to bounce across!",
+    parShots: 1,
+    viaductBudget: 3,
+    theodolite: { x: 105, y: 310, defaultAngle: -20, defaultPower: 0.58 },
+    bell: { x: 895, y: 290, r: 30, requiredPitch: null },
+    platforms: [
+      { x: 30, y: 338, w: 145, h: 32, type: "stone" },
+      { x: 825, y: 330, w: 145, h: 32, type: "stone" },
+    ],
+    dampZones: [],
+    sentries: [],
+    anchors: [
+      { x: 255, y: 375 },
+      { x: 455, y: 445 },
+      { x: 645, y: 415 },
+      { x: 785, y: 335 },
+    ],
+  },
+  {
+    id: 5,
     name: "The Velvet Curtain",
     hint: "Green velvet zones add acoustic dampness—sound waves shrink and soften inside them.",
     parShots: 1,
@@ -83,7 +104,7 @@ window.LEVELS = [
     ],
   },
   {
-    id: 5,
+    id: 6,
     name: "Watchful Ears",
     hint: "Higher pitches (4–6) are quieter! Slip past the sound-sensitive sentries or dampen your bounce.",
     parShots: 1,
@@ -109,7 +130,7 @@ window.LEVELS = [
     ],
   },
   {
-    id: 6,
+    id: 7,
     name: "Pitch Lock",
     hint: "This Resonance Bell is tuned to E4 (key 3). Strike it with the matching mallet pitch!",
     parShots: 1,
@@ -134,7 +155,7 @@ window.LEVELS = [
     ],
   },
   {
-    id: 7,
+    id: 8,
     name: "Grand Conservatory",
     hint: "Finale: Tune to C5 (key 6), construct laser viaducts, and keep the sentries calm.",
     parShots: 2,

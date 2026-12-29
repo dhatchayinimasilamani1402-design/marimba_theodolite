@@ -17,6 +17,10 @@
   const viaductBudgetEl = document.getElementById("viaduct-budget");
   const shotsCountEl = document.getElementById("shots-count");
   const angleReadoutEl = document.getElementById("angle-readout");
+  const pitchReadoutEl = document.getElementById("pitch-readout");
+  const alignReadoutEl = document.getElementById("align-readout");
+  const progressReadoutEl = document.getElementById("progress-readout");
+  const alertBarFillEl = document.getElementById("alert-bar-fill");
   const hintBanner = document.getElementById("hint-banner");
   const pitchRack = document.getElementById("pitch-rack");
 
@@ -185,6 +189,32 @@
     viaductBudgetEl.textContent = remainingViaducts;
     shotsCountEl.textContent = shots;
     angleReadoutEl.textContent = `${Math.round(-aimAngleDeg)}°`;
+
+    const pInfo = PITCHES[selectedPitch];
+    if (pitchReadoutEl && pInfo) {
+      pitchReadoutEl.textContent = pInfo.name;
+      pitchReadoutEl.style.color = pInfo.color;
+    }
+
+    if (alignReadoutEl && level) {
+      const dx = level.bell.x - level.theodolite.x;
+      const dy = level.bell.y - (level.theodolite.y - 16);
+      const sightDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+      const diff = Math.abs(aimAngleDeg - (sightDeg - 22));
+      const pct = Math.max(0, Math.min(100, Math.round(100 - diff * 1.8)));
+      alignReadoutEl.textContent = `${pct}%`;
+      alignReadoutEl.style.color = pct >= 85 ? "#4ee6d4" : pct >= 55 ? "#f2cf8b" : "#9eb0c4";
+    }
+
+    if (progressReadoutEl) {
+      const earned = Object.values(levelStars).reduce((a, b) => a + b, 0);
+      progressReadoutEl.textContent = `${earned}/${LEVELS.length * 3}`;
+    }
+
+    if (alertBarFillEl) {
+      const maxAlert = sentries.reduce((m, s) => Math.max(m, s.alert || 0), 0);
+      alertBarFillEl.style.width = `${Math.round(maxAlert * 100)}%`;
+    }
   }
 
   function renderLevelGrid() {
@@ -442,6 +472,10 @@
         s.alert = Math.max(0, s.alert - dt * 0.08);
       }
     });
+    if (alertBarFillEl) {
+      const maxAlert = sentries.reduce((m, s) => Math.max(m, s.alert || 0), 0);
+      alertBarFillEl.style.width = `${Math.round(maxAlert * 100)}%`;
+    }
 
     if (gameState !== "playing") return;
 

@@ -18,6 +18,25 @@ window.LEVELS = [
   },
   {
     id: 2,
+    name: "First Resonance",
+    hint: "Introductory two-node alignment: switch to Viaduct (B), connect the two cyan pylons, then fire!",
+    parShots: 1,
+    viaductBudget: 1,
+    theodolite: { x: 130, y: 380, defaultAngle: -28, defaultPower: 0.62 },
+    bell: { x: 840, y: 330, r: 30, requiredPitch: null },
+    platforms: [
+      { x: 40, y: 408, w: 190, h: 34, type: "stone" },
+      { x: 740, y: 375, w: 200, h: 36, type: "stone" },
+    ],
+    dampZones: [],
+    sentries: [],
+    anchors: [
+      { x: 350, y: 410 },
+      { x: 610, y: 395 },
+    ],
+  },
+  {
+    id: 3,
     name: "Resonant Bridge",
     hint: "Switch to Viaduct mode (B) and drag between the glowing cyan pylons to build a laser bridge!",
     parShots: 1,
@@ -38,7 +57,7 @@ window.LEVELS = [
     ],
   },
   {
-    id: 3,
+    id: 4,
     name: "The Velvet Curtain",
     hint: "Green velvet zones add acoustic dampness—sound waves shrink and soften inside them.",
     parShots: 1,
@@ -64,7 +83,7 @@ window.LEVELS = [
     ],
   },
   {
-    id: 4,
+    id: 5,
     name: "Watchful Ears",
     hint: "Higher pitches (4–6) are quieter! Slip past the sound-sensitive sentries or dampen your bounce.",
     parShots: 1,
@@ -90,7 +109,7 @@ window.LEVELS = [
     ],
   },
   {
-    id: 5,
+    id: 6,
     name: "Pitch Lock",
     hint: "This Resonance Bell is tuned to E4 (key 3). Strike it with the matching mallet pitch!",
     parShots: 1,
@@ -115,7 +134,7 @@ window.LEVELS = [
     ],
   },
   {
-    id: 6,
+    id: 7,
     name: "Grand Conservatory",
     hint: "Finale: Tune to C5 (key 6), construct laser viaducts, and keep the sentries calm.",
     parShots: 2,

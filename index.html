@@ -11,6 +11,7 @@
     <!-- Top HUD -->
     <header id="hud-top">
       <div class="hud-group">
+        <button id="btn-menu" class="hud-btn" title="Main Menu">Menu</button>
         <button id="btn-levels" class="hud-btn" title="Level Select">Levels</button>
         <div class="title-badge">
           <span class="game-mini-title">MARIMBA THEODOLITE</span>
@@ -46,24 +47,105 @@
       <!-- Subtle floating hint -->
       <div id="hint-banner"></div>
 
-      <!-- Title Overlay -->
+      <!-- Title / Percussion Main Menu Overlay -->
       <div id="overlay-title" class="overlay visible">
         <div class="overlay-card title-card">
+          <div class="marimba-crest" aria-hidden="true">
+            <span class="mbar mbar-1"></span>
+            <span class="mbar mbar-2"></span>
+            <span class="mbar mbar-3"></span>
+            <span class="mbar mbar-4"></span>
+            <span class="mbar mbar-5"></span>
+            <span class="mbar mbar-6"></span>
+          </div>
           <div class="crest">
             <span class="crest-line"></span>
-            <span class="crest-sym">✦</span>
+            <span class="crest-sym">ACOUSTIC SURVEY</span>
             <span class="crest-line"></span>
           </div>
           <h1>MARIMBA<br />THEODOLITE</h1>
           <p class="subtitle">
             Sight the brass theodolite, tune your mallet pitch, construct laser viaducts, and slip resonant chimes past sound-sensitive sentries.
           </p>
-          <button id="btn-start" class="primary-btn">Begin Survey</button>
+
+          <div class="menu-stack">
+            <button id="btn-start" class="primary-btn menu-btn-main">▶ Play</button>
+            <div class="menu-row-sub">
+              <button id="btn-menu-levels" class="menu-btn">Level Selection</button>
+              <button id="btn-menu-howto" class="menu-btn">How to Play</button>
+              <button id="btn-menu-settings" class="menu-btn">Settings</button>
+            </div>
+          </div>
+
           <div class="legend-row">
             <span><strong>1–6</strong> Mallet Pitch</span>
             <span><strong>A</strong> Aim</span>
             <span><strong>B</strong> Laser Viaduct</span>
             <span><strong>Space</strong> Fire</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- How to Play Overlay -->
+      <div id="overlay-howto" class="overlay">
+        <div class="overlay-card info-card">
+          <div class="card-header">
+            <h2>How to Play</h2>
+            <button id="btn-close-howto" class="hud-btn">Close</button>
+          </div>
+          <div class="howto-grid">
+            <div class="howto-item">
+              <span class="howto-icon">∠</span>
+              <div>
+                <strong>Theodolite Aiming (A)</strong>
+                <p>Drag on the canvas to adjust angle and launch power. Press <code>Space</code> or click Fire to launch a mallet orb.</p>
+              </div>
+            </div>
+            <div class="howto-item">
+              <span class="howto-icon">♪</span>
+              <div>
+                <strong>Mallet Pitch (1–6)</strong>
+                <p>Each marimba note (C4–C5) has its own bounce, volume, and color. Pitch-locked bells only open for the matching note.</p>
+              </div>
+            </div>
+            <div class="howto-item">
+              <span class="howto-icon">◈</span>
+              <div>
+                <strong>Laser Viaducts (B)</strong>
+                <p>Drag between glowing cyan pylon anchors to construct reflective laser bridges within your level budget.</p>
+              </div>
+            </div>
+            <div class="howto-item">
+              <span class="howto-icon">◌</span>
+              <div>
+                <strong>Dampness & Sentries</strong>
+                <p>Green velvet zones muffle sound waves. Keep noise low so sound-sensitive sentries don't fill their alert ring.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Overlay -->
+      <div id="overlay-settings" class="overlay">
+        <div class="overlay-card info-card">
+          <div class="card-header">
+            <h2>Settings</h2>
+            <button id="btn-close-settings" class="hud-btn">Close</button>
+          </div>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Master Audio</span>
+              <input type="checkbox" id="chk-audio" checked />
+            </label>
+            <label class="setting-row">
+              <span>Trajectory Preview Arc</span>
+              <input type="checkbox" id="chk-trajectory" checked />
+            </label>
+            <div class="setting-row">
+              <span>Survey Progress</span>
+              <button id="btn-reset-progress" class="hud-btn subtle">Reset Stars</button>
+            </div>
           </div>
         </div>
       </div>

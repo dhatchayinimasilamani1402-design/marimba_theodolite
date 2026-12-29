@@ -445,7 +445,7 @@
 
     if (gameState !== "playing") return;
 
-    const substeps = 3;
+    const substeps = 4;
     const sdt = dt / substeps;
 
     for (const ball of balls) {
@@ -495,10 +495,22 @@
           }
         }
 
-        // Laser viaduct segment collisions
+        // Laser viaduct segment collisions (with dampener interference check)
         for (const v of viaducts) {
-          if (resolveSegmentCollision(ball, v.x1, v.y1, v.x2, v.y2, pInfo.bounce, "laser")) {
+          let interfered = false;
+          for (const z of level.dampZones) {
+            const r = getDampRect(z);
+            if (r.active && segmentIntersectsRect(v.x1, v.y1, v.x2, v.y2, r)) {
+              interfered = true;
+              break;
+            }
+          }
+          const bounceVal = interfered ? Math.max(0.45, pInfo.bounce - 0.18) : pInfo.bounce;
+          if (resolveSegmentCollision(ball, v.x1, v.y1, v.x2, v.y2, bounceVal, "laser")) {
             v.glow = 1.0;
+            if (interfered) {
+              spawnParticles(ball.x, ball.y, "#f2cf8b", 6);
+            }
           }
         }
 

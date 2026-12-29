@@ -8,7 +8,7 @@ A 2D physics puzzle game built with **HTML5 Canvas**, **CSS3**, **JavaScript**, 
 - **Laser Viaduct Construction**: Drag between cyan pylon anchors in **Viaduct (`B`)** mode to build straight laser bridges with live `ALIGNED` / `UNALIGNED` projection feedback, traveling energy pulses, and bounce resonance flashes.
 - **Acoustic Dampness & Laser Interference**: Static and moving off-beat velvet dampener zones muffle sound waves and create golden interference effects when crossed by laser viaducts.
 - **Sound-Sensitive Sentries**: Static and patrolling sentries listen for mallet strikes with rotating radar sweeps, filling alert rings, and a live HUD alert meter.
-- **12-Level Survey Atlas**: Progressive unlocking, 1–3 star ratings, and saved settings/progress in `localStorage`.
+- **5-Level Survey Atlas**: Progressive unlocking, 1–3 star ratings, best scores, and saved settings/progress in `localStorage`.
 - **Procedural Audio**: Warm synthesized marimba tones, ambient music loop, off-beat percussion ticks, and interactive SFX.
 - **Full Navigation**: Percussion-themed Main Menu, Level Selection, How to Play, Settings, Pause (`P` / `Esc`), Victory, and Failure overlays.
 
@@ -35,7 +35,7 @@ marimba theodolite/
 ├── README.md       # Documentation
 └── js/
     ├── audio.js    # Procedural Web Audio API marimba, ambient loop & SFX
-    ├── levels.js   # 12 handcrafted survey levels (1000×560 world)
+    ├── levels.js   # 5 handcrafted survey levels (1000×560 world)
     └── game.js     # Physics engine, rendering, controls, and progression
 ```
 

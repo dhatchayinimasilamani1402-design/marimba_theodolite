@@ -3,23 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Marimba Theodolite</title>
+  <title>Marimba Theodolite — Acoustic Physics Puzzle</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="game-shell">
-    <!-- Top HUD -->
+    <!-- Top Telemetry HUD -->
     <header id="hud-top">
       <div class="hud-group">
-        <button id="btn-menu" class="hud-btn" title="Main Menu">Menu</button>
-        <button id="btn-levels" class="hud-btn" title="Level Select">Levels</button>
+        <button id="btn-menu" class="hud-btn icon-label" title="Main Menu">
+          <span class="btn-glyph">⌂</span> Menu
+        </button>
+        <button id="btn-levels" class="hud-btn icon-label" title="Level Selection">
+          <span class="btn-glyph">⊞</span> Levels
+        </button>
         <div class="title-badge">
           <span class="game-mini-title">MARIMBA THEODOLITE</span>
-          <span id="level-label">1. First Sighting</span>
+          <span id="level-label">01. First Sighting</span>
         </div>
       </div>
 
       <div class="hud-group hud-stats">
+        <div class="stat-pill" title="Score">
+          <span class="stat-meta">SCORE</span>
+          <span id="score-readout">0</span>
+        </div>
+        <div class="stat-pill" title="Survey Timer">
+          <span class="stat-meta">TIME</span>
+          <span id="timer-readout">00:00</span>
+        </div>
         <div class="stat-pill" title="Remaining Laser Viaduct Segments">
           <span class="stat-icon">◈</span>
           <span id="viaduct-budget">0</span>
@@ -28,64 +40,93 @@
           <span class="stat-icon">◉</span>
           <span id="shots-count">0</span>
         </div>
-        <div class="stat-pill" title="Theodolite Angle">
+        <div class="stat-pill" title="Active Theodolite Angle">
           <span class="stat-icon">∠</span>
-          <span id="angle-readout">32°</span>
+          <span id="angle-readout">A 32°</span>
         </div>
         <div class="stat-pill" title="Selected Mallet Pitch">
           <span class="stat-icon">♫</span>
           <span id="pitch-readout">C4</span>
         </div>
-        <div class="stat-pill" title="Target Alignment Percentage">
+        <div class="stat-pill" title="Twin-Theodolite Alignment Percentage">
           <span class="stat-icon">⌖</span>
-          <span id="align-readout">100%</span>
+          <span id="align-readout">A 0%</span>
         </div>
         <div class="stat-pill" title="Total Survey Progress (Stars)">
-          <span class="stat-icon">★</span>
-          <span id="progress-readout">0/36</span>
+          <span class="stat-icon star-icon">★</span>
+          <span id="progress-readout">0/15</span>
         </div>
         <div class="stat-pill alert-pill" title="Peak Sentry Alert Meter">
-          <span class="stat-icon">!</span>
+          <span class="stat-meta">ALERT</span>
           <div class="alert-bar-track"><div id="alert-bar-fill"></div></div>
         </div>
       </div>
 
-      <div class="hud-group">
+      <div class="hud-group hud-actions">
+        <button id="btn-hud-settings" class="hud-btn" title="Settings">⚙</button>
         <button id="btn-pause" class="hud-btn" title="Pause (P / Esc)">Pause</button>
-        <button id="btn-reset" class="hud-btn" title="Reset Level (R)">Reset</button>
-        <button id="btn-mute" class="hud-btn" title="Toggle Audio (M)">Audio On</button>
+        <button id="btn-reset" class="hud-btn" title="Restart Level (R)">Restart</button>
+        <button id="btn-mute" class="hud-btn audio-btn" title="Toggle Audio (M)">Audio On</button>
       </div>
     </header>
 
-    <!-- Main Canvas Container -->
+    <!-- Main Canvas Amphitheater -->
     <main id="canvas-wrap">
       <canvas id="game-canvas"></canvas>
+
+      <!-- Live Objective Panel -->
+      <aside id="objective-panel" aria-label="Survey Objectives">
+        <div class="obj-header">
+          <span class="obj-dot"></span>
+          <span class="obj-title">SURVEY OBJECTIVES</span>
+          <button id="btn-toggle-obj" class="obj-collapse" title="Toggle Panel">−</button>
+        </div>
+        <div id="obj-body" class="obj-body">
+          <div class="obj-row" id="obj-pitch">
+            <span class="obj-check">○</span>
+            <span class="obj-text">Tune Node A &amp; B to <strong id="obj-pitch-name">D4</strong></span>
+          </div>
+          <div class="obj-row" id="obj-align">
+            <span class="obj-check">○</span>
+            <span class="obj-text">Align Twin Theodolites for laser bridge</span>
+          </div>
+          <div class="obj-row" id="obj-damp">
+            <span class="obj-check">○</span>
+            <span class="obj-text">Dampening Field: <strong id="obj-damp-readout">0%</strong></span>
+          </div>
+          <div class="obj-row" id="obj-bell">
+            <span class="obj-check">○</span>
+            <span class="obj-text">Ring Resonance Bell — avoid sentries</span>
+          </div>
+        </div>
+      </aside>
 
       <!-- Subtle floating hint -->
       <div id="hint-banner"></div>
 
-      <!-- Title Overlay (Percussion-Themed Main Menu) -->
+      <!-- Title Overlay (Futuristic Percussion Main Menu) -->
       <div id="overlay-title" class="overlay visible">
         <div class="overlay-card title-card percussion-menu">
+          <div class="menu-glow" aria-hidden="true"></div>
           <div class="marimba-motif" aria-hidden="true">
-            <span style="--bar-h:46px;--bar-c:#e07a5f"></span>
-            <span style="--bar-h:41px;--bar-c:#e89d65"></span>
-            <span style="--bar-h:36px;--bar-c:#f2c16b"></span>
-            <span style="--bar-h:31px;--bar-c:#95c98a"></span>
-            <span style="--bar-h:27px;--bar-c:#6ec7c0"></span>
-            <span style="--bar-h:23px;--bar-c:#7ca8ea"></span>
+            <span style="--bar-h:52px;--bar-c:#ff7e67;--d:0s"></span>
+            <span style="--bar-h:46px;--bar-c:#ffa85c;--d:0.15s"></span>
+            <span style="--bar-h:40px;--bar-c:#f6d16b;--d:0.3s"></span>
+            <span style="--bar-h:34px;--bar-c:#7ee0a2;--d:0.45s"></span>
+            <span style="--bar-h:29px;--bar-c:#52e3d7;--d:0.6s"></span>
+            <span style="--bar-h:24px;--bar-c:#7eb0ff;--d:0.75s"></span>
           </div>
           <div class="crest">
             <span class="crest-line"></span>
-            <span class="crest-sym">✦</span>
+            <span class="crest-sym">✦ ACOUSTIC SURVEY SUITE ✦</span>
             <span class="crest-line"></span>
           </div>
           <h1>MARIMBA<br />THEODOLITE</h1>
           <p class="subtitle">
-            Sight the brass theodolite, tune your mallet pitch, construct laser viaducts, and slip resonant chimes past sound-sensitive sentries.
+            Align twin brass theodolites, synchronize harmonic mallet pitches, harness acoustic dampener energy fields, and slip past sound-sensitive sentries.
           </p>
           <div class="menu-actions">
-            <button id="btn-start" class="primary-btn menu-primary">Play</button>
+            <button id="btn-start" class="primary-btn menu-primary">Play Survey</button>
             <button id="btn-menu-levels" class="menu-btn">Level Selection</button>
             <div class="menu-split">
               <button id="btn-menu-howto" class="menu-btn">How to Play</button>
@@ -93,9 +134,10 @@
             </div>
           </div>
           <div class="legend-row">
-            <span><strong>1–6</strong> Mallet Pitch</span>
-            <span><strong>A</strong> Aim</span>
-            <span><strong>B</strong> Laser Viaduct</span>
+            <span><strong>Tab</strong> Node A/B</span>
+            <span><strong>1–6</strong> Pitch A</span>
+            <span><strong>T</strong> Pitch B</span>
+            <span><strong>B</strong> Viaduct</span>
             <span><strong>Space</strong> Fire</span>
           </div>
         </div>
@@ -105,36 +147,39 @@
       <div id="overlay-howto" class="overlay">
         <div class="overlay-card info-card">
           <div class="card-header">
-            <h2>How to Play</h2>
+            <div>
+              <span class="card-kicker">FIELD MANUAL</span>
+              <h2>How to Play</h2>
+            </div>
             <button id="btn-close-howto" class="hud-btn">Close</button>
           </div>
           <div class="howto-grid">
             <div class="howto-item">
               <div class="howto-icon">∠</div>
               <div>
-                <h3>Theodolite Aim</h3>
-                <p>In <strong>Aim (A)</strong> mode, drag on the canvas to set angle and power. Press <strong>Space</strong> or <strong>Fire</strong> to launch.</p>
+                <h3>Twin Theodolites (Tab)</h3>
+                <p>Click <strong>Node A</strong> or <strong>Node B</strong> (or press <strong>Tab</strong>). Aim both toward each other using drag, wheel, or <strong>Arrow / Q / E</strong> keys (hold <strong>Shift</strong> for fine aim).</p>
               </div>
             </div>
             <div class="howto-item">
               <div class="howto-icon">♫</div>
               <div>
-                <h3>Mallet Pitch (1–6)</h3>
-                <p>Tune from <strong>C4</strong> to <strong>C5</strong>. Higher pitches bounce higher and generate softer acoustic waves. Match pitch-locked bells!</p>
+                <h3>Pitch Sync (1–6 &amp; T)</h3>
+                <p>Match <strong>Node A (1–6)</strong> and <strong>Node B (T)</strong> to the Resonance Bell's target note. When aimed &amp; synced, a plasma laser bridge forms. Wrong pitch triggers a dissonance wave!</p>
               </div>
             </div>
             <div class="howto-item">
               <div class="howto-icon">◈</div>
               <div>
-                <h3>Laser Viaducts</h3>
-                <p>In <strong>Viaduct (B)</strong> mode, drag between glowing cyan pylons to construct bouncy laser bridges.</p>
+                <h3>Laser Viaducts (B)</h3>
+                <p>Switch to <strong>Viaduct (B)</strong> mode and drag between cyan alignment nodes to build bouncy laser bridges. Press <strong>Z</strong> or right-click to undo.</p>
               </div>
             </div>
             <div class="howto-item">
               <div class="howto-icon">◎</div>
               <div>
-                <h3>Dampness & Sentries</h3>
-                <p>Green velvet zones muffle sound. Keep bounces quiet inside sentry hearing rings or they will alert!</p>
+                <h3>Dampeners &amp; Sentries</h3>
+                <p>Green energy fields show live dampening strength (%). Active fields muffle sound waves and alter laser resonance. Un-dampened entry into a sentry ring freezes the ball!</p>
               </div>
             </div>
           </div>
@@ -145,13 +190,19 @@
       <div id="overlay-settings" class="overlay">
         <div class="overlay-card info-card">
           <div class="card-header">
-            <h2>Settings</h2>
+            <div>
+              <span class="card-kicker">CONFIGURATION</span>
+              <h2>Settings</h2>
+            </div>
             <button id="btn-close-settings" class="hud-btn">Close</button>
           </div>
           <div class="settings-list">
             <label class="setting-row">
               <span>Master Volume</span>
-              <input id="setting-volume" type="range" min="0" max="100" value="80" />
+              <div class="volume-control">
+                <input id="setting-volume" type="range" min="0" max="100" value="80" />
+                <span id="setting-volume-val" class="mono-val">80%</span>
+              </div>
             </label>
             <label class="setting-row">
               <span>Audio Enabled</span>
@@ -159,15 +210,15 @@
             </label>
             <label class="setting-row">
               <span>Show Trajectory Guide</span>
-              <input id="setting-trajectory" type="checkbox" checked />
+              <input id="setting-trajectory" type="checkbox" />
             </label>
             <label class="setting-row">
               <span>Show Acoustic Wave Rings</span>
               <input id="setting-waves" type="checkbox" checked />
             </label>
             <div class="setting-row setting-actions">
-              <span>Survey Progress</span>
-              <button id="btn-reset-progress" class="hud-btn subtle">Reset Stars</button>
+              <span>Survey Progress &amp; Scores</span>
+              <button id="btn-reset-progress" class="hud-btn danger-subtle">Reset Progress</button>
             </div>
           </div>
         </div>
@@ -177,7 +228,10 @@
       <div id="overlay-levels" class="overlay">
         <div class="overlay-card levels-card">
           <div class="card-header">
-            <h2>Survey Atlas</h2>
+            <div>
+              <span class="card-kicker">AMPHITHEATER CATALOG</span>
+              <h2>Survey Selection</h2>
+            </div>
             <button id="btn-close-levels" class="hud-btn">Close</button>
           </div>
           <div id="level-grid"></div>
@@ -189,9 +243,9 @@
         <div class="overlay-card result-card">
           <div class="result-badge win-badge">SURVEY PAUSED</div>
           <h2>Paused</h2>
-          <p class="result-sub">Take a moment to check your sight angle, pitch calibration, or settings.</p>
+          <p class="result-sub">Take a breath, inspect dampening cycles, or fine-tune your instrument calibration.</p>
           <div class="menu-actions">
-            <button id="btn-pause-resume" class="primary-btn menu-primary">Resume</button>
+            <button id="btn-pause-resume" class="primary-btn menu-primary">Resume Survey</button>
             <button id="btn-pause-restart" class="menu-btn">Restart Survey</button>
             <div class="menu-split">
               <button id="btn-pause-settings" class="menu-btn">Settings</button>
@@ -207,6 +261,20 @@
           <div id="win-badge" class="result-badge win-badge">RESONANCE ACHIEVED</div>
           <h2 id="win-level-name">Level Complete</h2>
           <div id="win-stars" class="stars">★★★</div>
+          <div id="win-metrics" class="win-metrics">
+            <div class="metric-box">
+              <span class="metric-label">SCORE</span>
+              <span id="win-score" class="metric-val">0</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">TIME</span>
+              <span id="win-time" class="metric-val">00:00</span>
+            </div>
+            <div class="metric-box">
+              <span class="metric-label">SHOTS</span>
+              <span id="win-shots" class="metric-val">1</span>
+            </div>
+          </div>
           <p id="win-stats" class="result-sub"></p>
           <div class="btn-row">
             <button id="btn-win-retry" class="hud-btn">Replay</button>
@@ -219,10 +287,10 @@
       <!-- Sentry Alert Overlay -->
       <div id="overlay-fail" class="overlay">
         <div class="overlay-card result-card">
-          <div class="result-badge fail-badge">SENTRY ALERTED</div>
+          <div class="result-badge fail-badge">SENTRY ENCOUNTER</div>
           <h2>Echo Detected</h2>
-          <p class="result-sub">
-            A sound-sensitive sentry heard your mallet strike. Try a lower power, higher dampness path, or route through velvet zones.
+          <p id="fail-reason" class="result-sub">
+            A sound-sensitive sentry intercepted your mallet orb and froze its trajectory. Match the bell pitch, time your shot through active green dampener fields, and avoid sentry hearing rings.
           </p>
           <div class="btn-row">
             <button id="btn-fail-levels" class="hud-btn">Levels</button>
@@ -233,7 +301,7 @@
       </div>
     </main>
 
-    <!-- Bottom Toolbar: Mode + Mallet Pitch Keys -->
+    <!-- Bottom Instrument Console -->
     <footer id="hud-bottom">
       <div class="mode-group">
         <button id="btn-mode-aim" class="mode-btn active" title="Aim Theodolite (A)">
@@ -241,6 +309,12 @@
         </button>
         <button id="btn-mode-build" class="mode-btn" title="Build Laser Viaduct (B)">
           <span class="keycap">B</span> Viaduct
+        </button>
+        <button id="btn-node-toggle" class="mode-btn node-btn" title="Switch Active Theodolite (Tab)">
+          <span class="keycap">Tab</span> <span id="active-node-label">Node A</span>
+        </button>
+        <button id="btn-nodeb-pitch" class="hud-btn subtle" title="Cycle Node B Pitch (T)">
+          <span class="keycap">T</span> <span id="nodeb-pitch-label">B: C4</span>
         </button>
         <button id="btn-clear-viaducts" class="hud-btn subtle" title="Clear Constructed Beams">
           Clear Beams

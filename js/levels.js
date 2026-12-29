@@ -131,6 +131,34 @@ window.LEVELS = [
   },
   {
     id: 7,
+    name: "Silent Passage",
+    hint: "Patrolling sentries guard the corridor. Time your shot, use higher pitches (4–6), and route through dampness!",
+    parShots: 1,
+    viaductBudget: 2,
+    theodolite: { x: 110, y: 405, defaultAngle: -30, defaultPower: 0.66 },
+    bell: { x: 880, y: 315, r: 30, requiredPitch: null },
+    platforms: [
+      { x: 32, y: 433, w: 155, h: 34, type: "stone" },
+      { x: 310, y: 375, w: 150, h: 26, type: "stone" },
+      { x: 560, y: 350, w: 140, h: 26, type: "stone" },
+      { x: 800, y: 355, w: 165, h: 34, type: "stone" },
+    ],
+    dampZones: [
+      { x: 305, y: 265, w: 160, h: 110, dampFactor: 0.22 },
+      { x: 555, y: 245, w: 150, h: 105, dampFactor: 0.24 },
+    ],
+    sentries: [
+      { x: 385, y: 185, hearingRadius: 135, sensitivity: 0.92, patrol: true, axis: "x", amp: 85, speed: 1.05, phase: 0 },
+      { x: 630, y: 430, hearingRadius: 125, sensitivity: 0.90, patrol: true, axis: "x", amp: 70, speed: 1.3, phase: 1.7 },
+    ],
+    anchors: [
+      { x: 225, y: 400 },
+      { x: 460, y: 375 },
+      { x: 700, y: 350 },
+    ],
+  },
+  {
+    id: 8,
     name: "Pitch Lock",
     hint: "This Resonance Bell is tuned to E4 (key 3). Strike it with the matching mallet pitch!",
     parShots: 1,
@@ -155,7 +183,7 @@ window.LEVELS = [
     ],
   },
   {
-    id: 8,
+    id: 9,
     name: "Grand Conservatory",
     hint: "Finale: Tune to C5 (key 6), construct laser viaducts, and keep the sentries calm.",
     parShots: 2,

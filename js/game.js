@@ -426,9 +426,18 @@
       if (pt.life <= 0) particles.splice(i, 1);
     }
 
-    // Cool down sentry alert slowly
+    // Cool down sentry alert slowly & update patrolling sentries
     sentries.forEach((s) => {
       s.pulse = Math.max(0, s.pulse - dt * 3);
+      if (s.patrol) {
+        if (s.baseX === undefined) {
+          s.baseX = s.x;
+          s.baseY = s.y;
+        }
+        const offset = Math.sin(time * (s.speed || 1.1) + (s.phase || 0)) * (s.amp || 75);
+        s.x = s.axis === "x" ? s.baseX + offset : s.baseX;
+        s.y = s.axis === "y" ? s.baseY + offset : s.baseY;
+      }
       if (gameState === "playing") {
         s.alert = Math.max(0, s.alert - dt * 0.08);
       }

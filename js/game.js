@@ -82,6 +82,7 @@
   let draggingAim = false;
   let dragStartAnchor = null;
   let pointerWorld = { x: 0, y: 0 };
+  const heldKeys = new Set();
 
   function resize() {
     const rect = canvas.parentElement.getBoundingClientRect();
@@ -356,6 +357,30 @@
   function updatePhysics(dt) {
     time += dt;
     bellPulse = Math.max(0, bellPulse - dt * 2.2);
+
+    // Smooth continuous keyboard rotation & power adjustment
+    if (gameState === "playing") {
+      const rotSpeed = 58; // deg/s
+      const pwrSpeed = 0.55; // units/s
+      let changed = false;
+      if (heldKeys.has("ArrowLeft") || heldKeys.has("KeyQ")) {
+        aimAngleDeg = Math.max(-86, aimAngleDeg - rotSpeed * dt);
+        changed = true;
+      }
+      if (heldKeys.has("ArrowRight") || heldKeys.has("KeyE")) {
+        aimAngleDeg = Math.min(20, aimAngleDeg + rotSpeed * dt);
+        changed = true;
+      }
+      if (heldKeys.has("ArrowUp") || heldKeys.has("KeyW")) {
+        aimPower = Math.min(1, aimPower + pwrSpeed * dt);
+        changed = true;
+      }
+      if (heldKeys.has("ArrowDown") || heldKeys.has("KeyS")) {
+        aimPower = Math.max(0.18, aimPower - pwrSpeed * dt);
+        changed = true;
+      }
+      if (changed) updateHUD();
+    }
 
     // Update waves
     for (let i = waves.length - 1; i >= 0; i--) {
@@ -959,22 +984,67 @@
     updateHUD();
   }
 
+  canvas.addEventListener("wheel", (e) => {
+    if (gameState !== "playing") return;
+    e.preventDefault();
+    const dir = Math.sign(e.deltaY);
+    if (e.shiftKey) {
+      aimPower = Math.max(0.18, Math.min(1, aimPower - dir * 0.04));
+    } else {
+      aimAngleDeg = Math.max(-86, Math.min(20, aimAngleDeg + dir * 2.5));
+    }
+    updateHUD();
+  }, { passive: false });
+
+  canvas.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    if (gameState === "playing" && viaducts.length > 0) {
+      viaducts.pop();
+      remainingViaducts++;
+      updateHUD();
+    }
+  });
+
   window.addEventListener("keydown", (e) => {
+    heldKeys.add(e.code);
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.code)) {
+      e.preventDefault();
+    }
     if (e.key >= "1" && e.key <= "6") {
       selectPitch(parseInt(e.key, 10) - 1, true);
-    } else if (e.code === "Space") {
-      e.preventDefault();
-      if (gameState === "playing") fireMallet();
+    } else if (e.key === "[" || e.key === ",") {
+      selectPitch(selectedPitch - 1, true);
+    } else if (e.key === "]" || e.key === ".") {
+      selectPitch(selectedPitch + 1, true);
+    } else if (e.code === "Space" || e.code === "Enter") {
+      if (gameState === "playing") {
+        e.preventDefault();
+        fireMallet();
+      }
     } else if (e.key.toLowerCase() === "a") {
       setMode("aim");
     } else if (e.key.toLowerCase() === "b") {
       setMode("build");
+    } else if (e.key.toLowerCase() === "z") {
+      if (gameState === "playing" && viaducts.length > 0) {
+        viaducts.pop();
+        remainingViaducts++;
+        updateHUD();
+      }
     } else if (e.key.toLowerCase() === "r") {
       if (gameState !== "title") loadLevel(currentLevelIdx);
     } else if (e.key.toLowerCase() === "m") {
       const muted = sound.toggleMute();
       btnMute.textContent = muted ? "Muted" : "Audio On";
     }
+  });
+
+  window.addEventListener("keyup", (e) => {
+    heldKeys.delete(e.code);
+  });
+
+  window.addEventListener("blur", () => {
+    heldKeys.clear();
   });
 
   // UI Buttons

@@ -835,6 +835,15 @@
       ctx.lineTo(v.x2, v.y2);
       ctx.stroke();
 
+      // Animated traveling energy pulse along the laser viaduct
+      const pulseT = (time * 0.65) % 1;
+      const px = v.x1 + (v.x2 - v.x1) * pulseT;
+      const py = v.y1 + (v.y2 - v.y1) * pulseT;
+      ctx.fillStyle = "rgba(234, 255, 253, 0.95)";
+      ctx.beginPath();
+      ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
       // Emitter caps
       [[v.x1, v.y1], [v.x2, v.y2]].forEach(([ex, ey]) => {
         ctx.fillStyle = "#eafffd";

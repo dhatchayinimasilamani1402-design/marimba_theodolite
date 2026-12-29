@@ -13,6 +13,40 @@
     constructor() {
       this.ctx = null;
       this.muted = false;
+      this.musicTimer = null;
+      this.step = 0;
+    }
+
+    startAmbientMusic() {
+      if (this.musicTimer || this.muted) return;
+      const pattern = [0, 2, 3, 4, 2, 5, 3, 1];
+      this.musicTimer = setInterval(() => {
+        if (this.muted || !this.ctx || this.ctx.state !== "running") return;
+        const noteIdx = pattern[this.step % pattern.length];
+        this.playMarimba(noteIdx, 0.045, 0.85);
+        // Subtle soft percussion woodblock click on off-beats
+        if (this.step % 2 === 1) {
+          this.playPercussionTick();
+        }
+        this.step++;
+      }, 420);
+    }
+
+    playPercussionTick() {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(1180, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.025);
+      gain.gain.setValueAtTime(0.022, now);
+      gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.03);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.035);
     }
 
     ensureContext() {
@@ -25,6 +59,7 @@
       if (this.ctx.state === "suspended") {
         this.ctx.resume().catch(() => {});
       }
+      this.startAmbientMusic();
       return this.ctx;
     }
 

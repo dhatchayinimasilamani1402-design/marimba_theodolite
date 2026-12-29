@@ -859,6 +859,21 @@
       ctx.beginPath();
       ctx.arc(s.x, s.y, 5, 0, Math.PI * 2);
       ctx.fill();
+
+      // Rotating listening sweep tick
+      const sweepAng = time * (1.8 + s.alert * 4.5);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.hearingRadius, sweepAng, sweepAng + 0.38);
+      ctx.strokeStyle = `rgba(240, 109, 100, ${0.42 + s.alert * 0.45})`;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Status readout tag
+      ctx.fillStyle = s.alert > 0.5 ? "#ff8278" : "rgba(242, 207, 139, 0.75)";
+      ctx.font = "700 9px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(s.alert > 0.5 ? "ALERTING!" : s.alert > 0.08 ? "HEARING..." : "SENTRY", s.x, s.y - r - 9);
+      ctx.textAlign = "left";
     }
 
     // Resonance Bell (Target) with Mallet-Pitch Synchronization indicator

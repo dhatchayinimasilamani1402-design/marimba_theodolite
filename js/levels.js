@@ -184,6 +184,36 @@ window.LEVELS = [
   },
   {
     id: 9,
+    name: "Off-Beat Chamber",
+    hint: "Three moving acoustic dampeners pulse off-beat. Time your shot through active velvet zones past the sentries!",
+    parShots: 2,
+    viaductBudget: 3,
+    theodolite: { x: 108, y: 415, defaultAngle: -36, defaultPower: 0.72 },
+    bell: { x: 882, y: 270, r: 30, requiredPitch: 4 }, // A4
+    platforms: [
+      { x: 30, y: 443, w: 155, h: 34, type: "stone" },
+      { x: 330, y: 390, w: 145, h: 24, type: "stone" },
+      { x: 560, y: 330, w: 135, h: 24, type: "stone" },
+      { x: 800, y: 315, w: 165, h: 32, type: "stone" },
+    ],
+    dampZones: [
+      { x: 240, y: 275, w: 135, h: 120, dampFactor: 0.24, moving: true, axis: "y", amp: 42, speed: 1.75, phase: 0.2 },
+      { x: 465, y: 225, w: 135, h: 115, dampFactor: 0.22, moving: true, axis: "x", amp: 40, speed: 1.45, phase: 1.6 },
+      { x: 660, y: 255, w: 125, h: 115, dampFactor: 0.25, moving: true, axis: "y", amp: 38, speed: 2.0, phase: 2.8 },
+    ],
+    sentries: [
+      { x: 415, y: 165, hearingRadius: 125, sensitivity: 0.88, patrol: true, axis: "x", amp: 60, speed: 1.1, phase: 0.5 },
+      { x: 705, y: 425, hearingRadius: 130, sensitivity: 0.90 },
+    ],
+    anchors: [
+      { x: 185, y: 443 },
+      { x: 330, y: 390 },
+      { x: 560, y: 330 },
+      { x: 800, y: 315 },
+    ],
+  },
+  {
+    id: 10,
     name: "Grand Conservatory",
     hint: "Finale: Tune to C5 (key 6), construct laser viaducts, and keep the sentries calm.",
     parShots: 2,

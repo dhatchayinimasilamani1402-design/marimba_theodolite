@@ -288,14 +288,40 @@
     overlayFail.classList.add("visible");
   }
 
+  function getDampRect(z) {
+    if (!z.moving) {
+      return { x: z.x, y: z.y, w: z.w, h: z.h, active: true };
+    }
+    const offset = Math.sin(time * (z.speed || 1.5) + (z.phase || 0)) * (z.amp || 36);
+    const rx = z.axis === "x" ? z.x + offset : z.x;
+    const ry = z.axis === "y" ? z.y + offset : z.y;
+    // Off-beat rhythmic activation cycle
+    const beat = Math.sin(time * 2.7 + (z.phase || 0));
+    const active = beat > -0.35;
+    return { x: rx, y: ry, w: z.w, h: z.h, active };
+  }
+
   function getDampFactor(x, y) {
     let f = 1.0;
     for (const z of level.dampZones) {
-      if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) {
+      const r = getDampRect(z);
+      if (r.active && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
         f = Math.min(f, z.dampFactor);
       }
     }
     return f;
+  }
+
+  function segmentIntersectsRect(x1, y1, x2, y2, r) {
+    for (let i = 0; i <= 6; i++) {
+      const t = i / 6;
+      const px = x1 + (x2 - x1) * t;
+      const py = y1 + (y2 - y1) * t;
+      if (px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h) {
+        return { x: px, y: py };
+      }
+    }
+    return null;
   }
 
   function findNearestAnchor(p, maxDist = 28) {
@@ -614,23 +640,45 @@
       return;
     }
 
-    // Acoustic dampness zones (velvet/moss)
+    // Acoustic dampness zones (static & moving off-beat dampeners)
     for (const z of level.dampZones) {
-      const grad = ctx.createLinearGradient(z.x, z.y, z.x, z.y + z.h);
-      grad.addColorStop(0, "rgba(78, 154, 120, 0.14)");
-      grad.addColorStop(1, "rgba(78, 154, 120, 0.30)");
+      const r = getDampRect(z);
+      const alphaScale = r.active ? 1.0 : 0.32;
+      const grad = ctx.createLinearGradient(r.x, r.y, r.x, r.y + r.h);
+      grad.addColorStop(0, `rgba(78, 154, 120, ${0.14 * alphaScale})`);
+      grad.addColorStop(1, `rgba(78, 154, 120, ${0.32 * alphaScale})`);
       ctx.fillStyle = grad;
-      ctx.fillRect(z.x, z.y, z.w, z.h);
+      ctx.fillRect(r.x, r.y, r.w, r.h);
 
-      ctx.strokeStyle = "rgba(110, 210, 165, 0.45)";
+      ctx.strokeStyle = r.active ? "rgba(110, 210, 165, 0.55)" : "rgba(110, 210, 165, 0.22)";
       ctx.setLineDash([6, 6]);
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(z.x, z.y, z.w, z.h);
+      ctx.lineWidth = r.active ? 1.8 : 1.2;
+      ctx.strokeRect(r.x, r.y, r.w, r.h);
       ctx.setLineDash([]);
 
-      ctx.fillStyle = "rgba(155, 232, 196, 0.72)";
+      ctx.fillStyle = r.active ? "rgba(155, 232, 196, 0.85)" : "rgba(155, 232, 196, 0.35)";
       ctx.font = "600 10px ui-monospace, monospace";
-      ctx.fillText("DAMP ZONE", z.x + 8, z.y + 15);
+      const tag = z.moving ? (r.active ? "MOVING DAMP · ON" : "MOVING DAMP · OFF") : "DAMP ZONE";
+      ctx.fillText(tag, r.x + 8, r.y + 15);
+
+      // Laser interference check with constructed viaducts
+      if (r.active) {
+        for (const v of viaducts) {
+          const hit = segmentIntersectsRect(v.x1, v.y1, v.x2, v.y2, r);
+          if (hit) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(hit.x, hit.y, 10 + Math.sin(time * 18) * 3, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(242, 207, 139, 0.85)";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.fillStyle = "#f2cf8b";
+            ctx.font = "700 9px ui-monospace, monospace";
+            ctx.fillText("INTERFERENCE", hit.x + 12, hit.y - 6);
+            ctx.restore();
+          }
+        }
+      }
     }
 
     // Architectural Walkways & Chasm Support Columns

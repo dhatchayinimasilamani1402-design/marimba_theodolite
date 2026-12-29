@@ -77,7 +77,7 @@ window.LEVELS = [
       { x: 760, y: 290, w: 180, h: 32, type: "stone" },
     ],
     dampZones: [
-      { x: 290, y: 265, w: 200, h: 125, dampFactor: 0.25 },
+      { x: 290, y: 265, w: 200, h: 125, dampFactor: 0.25, moving: true, axis: "x", amp: 45, speed: 1.4, phase: 0.7 },
     ],
     sentries: [
       { x: 560, y: 420, hearingRadius: 150, sensitivity: 0.9 },
@@ -103,7 +103,7 @@ window.LEVELS = [
       { x: 750, y: 392, w: 195, h: 36, type: "stone" },
     ],
     dampZones: [
-      { x: 240, y: 350, w: 280, h: 150, dampFactor: 0.35 },
+      { x: 240, y: 350, w: 280, h: 150, dampFactor: 0.35, moving: true, axis: "y", amp: 36, speed: 1.65, phase: 1.3 },
     ],
     sentries: [
       { x: 610, y: 215, hearingRadius: 135, sensitivity: 0.9 },
@@ -129,8 +129,8 @@ window.LEVELS = [
       { x: 780, y: 268, w: 175, h: 32, type: "stone" },
     ],
     dampZones: [
-      { x: 255, y: 195, w: 160, h: 125, dampFactor: 0.28 },
-      { x: 515, y: 285, w: 170, h: 115, dampFactor: 0.28 },
+      { x: 255, y: 195, w: 160, h: 125, dampFactor: 0.28, moving: true, axis: "y", amp: 32, speed: 1.8, phase: 0.4 },
+      { x: 515, y: 285, w: 170, h: 115, dampFactor: 0.28, moving: true, axis: "x", amp: 38, speed: 1.5, phase: 2.1 },
     ],
     sentries: [
       { x: 465, y: 185, hearingRadius: 130, sensitivity: 0.9 },

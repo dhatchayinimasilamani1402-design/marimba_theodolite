@@ -462,7 +462,9 @@
 
         // Laser viaduct segment collisions
         for (const v of viaducts) {
-          resolveSegmentCollision(ball, v.x1, v.y1, v.x2, v.y2, pInfo.bounce, "laser");
+          if (resolveSegmentCollision(ball, v.x1, v.y1, v.x2, v.y2, pInfo.bounce, "laser")) {
+            v.glow = 1.0;
+          }
         }
 
         // Bell check
@@ -701,11 +703,14 @@
       ctx.fill();
     }
 
-    // Constructed Laser Viaducts
+    // Constructed Laser Viaducts with Emitter Caps
     for (const v of viaducts) {
       ctx.save();
-      ctx.strokeStyle = "rgba(78, 230, 212, 0.28)";
-      ctx.lineWidth = 10;
+      const glowAlpha = v.glow ? 0.28 + v.glow * 0.45 : 0.28;
+      if (v.glow && v.glow > 0) v.glow = Math.max(0, v.glow - 0.04);
+
+      ctx.strokeStyle = `rgba(78, 230, 212, ${glowAlpha})`;
+      ctx.lineWidth = v.glow ? 12 + v.glow * 6 : 10;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(v.x1, v.y1);
@@ -718,22 +723,55 @@
       ctx.moveTo(v.x1, v.y1);
       ctx.lineTo(v.x2, v.y2);
       ctx.stroke();
+
+      // Core white laser filament
+      ctx.strokeStyle = "rgba(234, 255, 253, 0.85)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(v.x1, v.y1);
+      ctx.lineTo(v.x2, v.y2);
+      ctx.stroke();
+
+      // Emitter caps
+      [[v.x1, v.y1], [v.x2, v.y2]].forEach(([ex, ey]) => {
+        ctx.fillStyle = "#eafffd";
+        ctx.beginPath();
+        ctx.arc(ex, ey, 4, 0, Math.PI * 2);
+        ctx.fill();
+      });
       ctx.restore();
     }
 
-    // Drag preview for laser viaduct
+    // Straight Laser Projection & Alignment Detection Preview
     if (mode === "build" && dragStartAnchor) {
-      const snap = findNearestAnchor(pointerWorld, 30);
+      const snap = findNearestAnchor(pointerWorld, 34);
+      const aligned = Boolean(snap && snap !== dragStartAnchor && remainingViaducts > 0);
       const tx = snap ? snap.x : pointerWorld.x;
       const ty = snap ? snap.y : pointerWorld.y;
-      ctx.strokeStyle = "rgba(78, 230, 212, 0.7)";
-      ctx.setLineDash([8, 6]);
-      ctx.lineWidth = 2.5;
+      const dx = tx - dragStartAnchor.x;
+      const dy = ty - dragStartAnchor.y;
+      const dist = Math.round(Math.hypot(dx, dy));
+      const deg = Math.round((-Math.atan2(dy, dx) * 180) / Math.PI);
+
+      ctx.save();
+      ctx.strokeStyle = aligned ? "#4ee6d4" : "rgba(240, 109, 100, 0.78)";
+      ctx.setLineDash(aligned ? [] : [8, 6]);
+      ctx.lineWidth = aligned ? 3.5 : 2.5;
       ctx.beginPath();
       ctx.moveTo(dragStartAnchor.x, dragStartAnchor.y);
       ctx.lineTo(tx, ty);
       ctx.stroke();
       ctx.setLineDash([]);
+
+      // Alignment readout tag
+      const mx = (dragStartAnchor.x + tx) * 0.5;
+      const my = (dragStartAnchor.y + ty) * 0.5 - 12;
+      ctx.fillStyle = aligned ? "#4ee6d4" : "#f06d64";
+      ctx.font = "700 10px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(aligned ? `ALIGNED · ${dist}m · ${deg}°` : `UNALIGNED · ${dist}m`, mx, my);
+      ctx.textAlign = "left";
+      ctx.restore();
     }
 
     // Sentries

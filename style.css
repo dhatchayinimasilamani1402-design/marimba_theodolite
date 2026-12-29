@@ -647,3 +647,35 @@ html, body {
   align-items: center;
   gap: 8px;
 }
+
+/* Responsive Layout Optimization */
+@media (max-width: 960px) {
+  #hud-top {
+    height: auto;
+    min-height: 50px;
+    padding: 6px 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hud-stats {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  #hud-bottom {
+    height: auto;
+    padding: 8px 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .pitch-key {
+    width: 44px;
+  }
+  #level-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .howto-grid {
+    grid-template-columns: 1fr;
+  }
+}

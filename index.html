@@ -204,12 +204,13 @@
       <!-- Level Complete Overlay -->
       <div id="overlay-win" class="overlay">
         <div class="overlay-card result-card">
-          <div class="result-badge win-badge">RESONANCE ACHIEVED</div>
+          <div id="win-badge" class="result-badge win-badge">RESONANCE ACHIEVED</div>
           <h2 id="win-level-name">Level Complete</h2>
           <div id="win-stars" class="stars">★★★</div>
           <p id="win-stats" class="result-sub"></p>
           <div class="btn-row">
             <button id="btn-win-retry" class="hud-btn">Replay</button>
+            <button id="btn-win-levels" class="hud-btn">Levels</button>
             <button id="btn-win-next" class="primary-btn">Next Survey</button>
           </div>
         </div>
@@ -224,6 +225,8 @@
             A sound-sensitive sentry heard your mallet strike. Try a lower power, higher dampness path, or route through velvet zones.
           </p>
           <div class="btn-row">
+            <button id="btn-fail-levels" class="hud-btn">Levels</button>
+            <button id="btn-fail-menu" class="hud-btn">Menu</button>
             <button id="btn-fail-retry" class="primary-btn">Try Again</button>
           </div>
         </div>

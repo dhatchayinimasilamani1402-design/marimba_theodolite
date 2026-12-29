@@ -59,8 +59,11 @@
   const btnClearViaducts = document.getElementById("btn-clear-viaducts");
   const btnFire = document.getElementById("btn-fire");
   const btnWinRetry = document.getElementById("btn-win-retry");
+  const btnWinLevels = document.getElementById("btn-win-levels");
   const btnWinNext = document.getElementById("btn-win-next");
   const btnFailRetry = document.getElementById("btn-fail-retry");
+  const btnFailLevels = document.getElementById("btn-fail-levels");
+  const btnFailMenu = document.getElementById("btn-fail-menu");
 
   // State
   let currentLevelIdx = 0;
@@ -327,11 +330,19 @@
     const earned = shots <= level.parShots ? 3 : shots <= level.parShots + 1 ? 2 : 1;
     levelStars[level.id] = Math.max(levelStars[level.id] || 0, earned);
     localStorage.setItem("mt_stars", JSON.stringify(levelStars));
-    document.getElementById("win-level-name").textContent = `${level.id}. ${level.name}`;
+    const isFinal = currentLevelIdx === LEVELS.length - 1;
+    const winBadge = document.getElementById("win-badge");
+    if (winBadge) {
+      winBadge.textContent = isFinal ? "GRAND VICTORY" : "RESONANCE ACHIEVED";
+    }
+    document.getElementById("win-level-name").textContent = isFinal
+      ? "Amphitheater Mastered!"
+      : `${level.id}. ${level.name}`;
     document.getElementById("win-stars").textContent = "★".repeat(earned) + "☆".repeat(3 - earned);
-    document.getElementById("win-stats").textContent =
-      `Completed in ${shots} mallet shot${shots === 1 ? "" : "s"} (Par: ${level.parShots}).`;
-    btnWinNext.style.display = currentLevelIdx < LEVELS.length - 1 ? "inline-flex" : "none";
+    document.getElementById("win-stats").textContent = isFinal
+      ? `All ${LEVELS.length} surveys complete! Final shot count: ${shots} (Par: ${level.parShots}).`
+      : `Completed in ${shots} mallet shot${shots === 1 ? "" : "s"} (Par: ${level.parShots}).`;
+    btnWinNext.style.display = isFinal ? "none" : "inline-flex";
     overlayWin.classList.add("visible");
   }
 
@@ -1418,12 +1429,27 @@
   });
 
   btnWinRetry.addEventListener("click", () => loadLevel(currentLevelIdx));
+  btnWinLevels.addEventListener("click", () => {
+    hideAllOverlays();
+    renderLevelGrid();
+    overlayLevels.classList.add("visible");
+  });
   btnWinNext.addEventListener("click", () => {
     if (currentLevelIdx < LEVELS.length - 1) {
       loadLevel(currentLevelIdx + 1);
     }
   });
   btnFailRetry.addEventListener("click", () => loadLevel(currentLevelIdx));
+  btnFailLevels.addEventListener("click", () => {
+    hideAllOverlays();
+    renderLevelGrid();
+    overlayLevels.classList.add("visible");
+  });
+  btnFailMenu.addEventListener("click", () => {
+    hideAllOverlays();
+    gameState = "title";
+    overlayTitle.classList.add("visible");
+  });
 
   window.addEventListener("resize", resize);
 

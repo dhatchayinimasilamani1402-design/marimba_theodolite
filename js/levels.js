@@ -1,0 +1,146 @@
+// 6 handcrafted levels using a logical 1000 x 560 blueprint coordinate space
+window.LEVELS = [
+  {
+    id: 1,
+    name: "First Sighting",
+    hint: "Drag on the brass theodolite to aim, then press Space or Fire to ring the Resonance Bell.",
+    parShots: 1,
+    viaductBudget: 0,
+    theodolite: { x: 130, y: 420, defaultAngle: -32, defaultPower: 0.68 },
+    bell: { x: 820, y: 390, r: 30, requiredPitch: null }, // any pitch
+    platforms: [
+      { x: 40, y: 448, w: 200, h: 36, type: "stone" },
+      { x: 700, y: 440, w: 240, h: 44, type: "stone" },
+    ],
+    dampZones: [],
+    sentries: [],
+    anchors: [],
+  },
+  {
+    id: 2,
+    name: "Resonant Bridge",
+    hint: "Switch to Viaduct mode (B) and drag between the glowing cyan pylons to build a laser bridge!",
+    parShots: 1,
+    viaductBudget: 2,
+    theodolite: { x: 120, y: 260, defaultAngle: -16, defaultPower: 0.56 },
+    bell: { x: 870, y: 425, r: 30, requiredPitch: null },
+    platforms: [
+      { x: 40, y: 288, w: 170, h: 32, type: "stone" },
+      { x: 760, y: 465, w: 190, h: 36, type: "stone" },
+      { x: 430, y: 210, w: 46, h: 170, type: "stone" },
+    ],
+    dampZones: [],
+    sentries: [],
+    anchors: [
+      { x: 250, y: 340 },
+      { x: 520, y: 410 },
+      { x: 750, y: 465 },
+    ],
+  },
+  {
+    id: 3,
+    name: "The Velvet Curtain",
+    hint: "Green velvet zones add acoustic dampness—sound waves shrink and soften inside them.",
+    parShots: 1,
+    viaductBudget: 1,
+    theodolite: { x: 120, y: 420, defaultAngle: -38, defaultPower: 0.72 },
+    bell: { x: 860, y: 405, r: 30, requiredPitch: null },
+    platforms: [
+      { x: 40, y: 448, w: 180, h: 36, type: "stone" },
+      { x: 350, y: 448, w: 320, h: 36, type: "stone" },
+      { x: 760, y: 445, w: 180, h: 38, type: "stone" },
+    ],
+    dampZones: [
+      { x: 360, y: 290, w: 300, h: 158, dampFactor: 0.30 },
+    ],
+    sentries: [
+      { x: 510, y: 240, hearingRadius: 145, sensitivity: 0.85 },
+    ],
+    anchors: [
+      { x: 220, y: 448 },
+      { x: 350, y: 448 },
+      { x: 670, y: 448 },
+      { x: 760, y: 445 },
+    ],
+  },
+  {
+    id: 4,
+    name: "Watchful Ears",
+    hint: "Higher pitches (4–6) are quieter! Slip past the sound-sensitive sentries or dampen your bounce.",
+    parShots: 1,
+    viaductBudget: 2,
+    theodolite: { x: 115, y: 425, defaultAngle: -45, defaultPower: 0.74 },
+    bell: { x: 865, y: 245, r: 30, requiredPitch: null },
+    platforms: [
+      { x: 40, y: 453, w: 165, h: 36, type: "stone" },
+      { x: 300, y: 390, w: 180, h: 28, type: "stone" },
+      { x: 760, y: 290, w: 180, h: 32, type: "stone" },
+    ],
+    dampZones: [
+      { x: 290, y: 265, w: 200, h: 125, dampFactor: 0.25 },
+    ],
+    sentries: [
+      { x: 560, y: 420, hearingRadius: 150, sensitivity: 0.9 },
+      { x: 690, y: 155, hearingRadius: 125, sensitivity: 0.8 },
+    ],
+    anchors: [
+      { x: 480, y: 390 },
+      { x: 620, y: 340 },
+      { x: 760, y: 290 },
+    ],
+  },
+  {
+    id: 5,
+    name: "Pitch Lock",
+    hint: "This Resonance Bell is tuned to E4 (key 3). Strike it with the matching mallet pitch!",
+    parShots: 1,
+    viaductBudget: 2,
+    theodolite: { x: 115, y: 390, defaultAngle: -42, defaultPower: 0.72 },
+    bell: { x: 860, y: 350, r: 32, requiredPitch: 2 }, // E4
+    platforms: [
+      { x: 40, y: 418, w: 165, h: 34, type: "stone" },
+      { x: 390, y: 160, w: 42, h: 210, type: "stone" },
+      { x: 750, y: 392, w: 195, h: 36, type: "stone" },
+    ],
+    dampZones: [
+      { x: 240, y: 350, w: 280, h: 150, dampFactor: 0.35 },
+    ],
+    sentries: [
+      { x: 610, y: 215, hearingRadius: 135, sensitivity: 0.9 },
+    ],
+    anchors: [
+      { x: 240, y: 455 },
+      { x: 510, y: 435 },
+      { x: 750, y: 392 },
+    ],
+  },
+  {
+    id: 6,
+    name: "Grand Conservatory",
+    hint: "Finale: Tune to C5 (key 6), construct laser viaducts, and keep the sentries calm.",
+    parShots: 2,
+    viaductBudget: 3,
+    theodolite: { x: 110, y: 430, defaultAngle: -48, defaultPower: 0.78 },
+    bell: { x: 875, y: 220, r: 32, requiredPitch: 5 }, // C5
+    platforms: [
+      { x: 36, y: 458, w: 160, h: 34, type: "stone" },
+      { x: 260, y: 320, w: 150, h: 24, type: "stone" },
+      { x: 520, y: 400, w: 160, h: 24, type: "stone" },
+      { x: 780, y: 268, w: 175, h: 32, type: "stone" },
+    ],
+    dampZones: [
+      { x: 255, y: 195, w: 160, h: 125, dampFactor: 0.28 },
+      { x: 515, y: 285, w: 170, h: 115, dampFactor: 0.28 },
+    ],
+    sentries: [
+      { x: 465, y: 185, hearingRadius: 130, sensitivity: 0.9 },
+      { x: 710, y: 420, hearingRadius: 135, sensitivity: 0.9 },
+    ],
+    anchors: [
+      { x: 410, y: 320 },
+      { x: 520, y: 400 },
+      { x: 680, y: 400 },
+      { x: 780, y: 268 },
+    ],
+  },
+];

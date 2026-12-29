@@ -1,0 +1,882 @@
+// Marimba Theodolite - Core 2D Physics Puzzle Engine
+(function () {
+  const WORLD_W = 1000;
+  const WORLD_H = 560;
+  const GRAVITY = 720; // px/s^2 in world coords
+  const MAX_SPEED = 760;
+  const BALL_R = 11;
+
+  const canvas = document.getElementById("game-canvas");
+  const ctx = canvas.getContext("2d");
+  const sound = new window.SoundEngine();
+  const PITCHES = window.MARIMBA_PITCHES;
+  const LEVELS = window.LEVELS;
+
+  // DOM references
+  const levelLabel = document.getElementById("level-label");
+  const viaductBudgetEl = document.getElementById("viaduct-budget");
+  const shotsCountEl = document.getElementById("shots-count");
+  const angleReadoutEl = document.getElementById("angle-readout");
+  const hintBanner = document.getElementById("hint-banner");
+  const pitchRack = document.getElementById("pitch-rack");
+
+  const overlayTitle = document.getElementById("overlay-title");
+  const overlayLevels = document.getElementById("overlay-levels");
+  const overlayWin = document.getElementById("overlay-win");
+  const overlayFail = document.getElementById("overlay-fail");
+  const levelGrid = document.getElementById("level-grid");
+
+  const btnStart = document.getElementById("btn-start");
+  const btnLevels = document.getElementById("btn-levels");
+  const btnCloseLevels = document.getElementById("btn-close-levels");
+  const btnReset = document.getElementById("btn-reset");
+  const btnMute = document.getElementById("btn-mute");
+  const btnModeAim = document.getElementById("btn-mode-aim");
+  const btnModeBuild = document.getElementById("btn-mode-build");
+  const btnClearViaducts = document.getElementById("btn-clear-viaducts");
+  const btnFire = document.getElementById("btn-fire");
+  const btnWinRetry = document.getElementById("btn-win-retry");
+  const btnWinNext = document.getElementById("btn-win-next");
+  const btnFailRetry = document.getElementById("btn-fail-retry");
+
+  // State
+  let currentLevelIdx = 0;
+  let level = null;
+  let mode = "aim"; // "aim" | "build"
+  let selectedPitch = 0;
+  let aimAngleDeg = -32;
+  let aimPower = 0.68;
+  let shots = 0;
+  let remainingViaducts = 0;
+  let viaducts = []; // {x1, y1, x2, y2}
+  let balls = []; // active mallet orbs
+  let waves = []; // expanding acoustic waves
+  let particles = [];
+  let sentries = [];
+  let bellPulse = 0;
+  let gameState = "title"; // "title" | "playing" | "win" | "fail"
+  let levelStars = {}; // id -> 1..3
+  let time = 0;
+
+  // Pointer / Interaction
+  let viewScale = 1;
+  let viewOffsetX = 0;
+  let viewOffsetY = 0;
+  let draggingAim = false;
+  let dragStartAnchor = null;
+  let pointerWorld = { x: 0, y: 0 };
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const sx = rect.width / WORLD_W;
+    const sy = rect.height / WORLD_H;
+    viewScale = Math.min(sx, sy);
+    viewOffsetX = (rect.width - WORLD_W * viewScale) * 0.5;
+    viewOffsetY = (rect.height - WORLD_H * viewScale) * 0.5;
+  }
+
+  function clientToWorld(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (clientX - rect.left - viewOffsetX) / viewScale;
+    const y = (clientY - rect.top - viewOffsetY) / viewScale;
+    return { x, y };
+  }
+
+  function buildPitchRack() {
+    pitchRack.innerHTML = "";
+    PITCHES.forEach((p, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "pitch-key" + (idx === selectedPitch ? " selected" : "");
+      btn.style.background = `linear-gradient(180deg, ${p.color} 0%, ${shadeHex(p.color, -18)} 100%)`;
+      btn.style.height = p.height + "px";
+      btn.innerHTML = `<span class="pitch-note">${p.name}</span><span class="pitch-idx">${idx + 1}</span>`;
+      btn.addEventListener("click", () => selectPitch(idx, true));
+      pitchRack.appendChild(btn);
+    });
+  }
+
+  function shadeHex(hex, percent) {
+    const num = parseInt(hex.slice(1), 16);
+    const r = Math.min(255, Math.max(0, (num >> 16) + percent));
+    const g = Math.min(255, Math.max(0, ((num >> 8) & 0xff) + percent));
+    const b = Math.min(255, Math.max(0, (num & 0xff) + percent));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function selectPitch(idx, previewSound = false) {
+    if (idx < 0 || idx >= PITCHES.length) return;
+    selectedPitch = idx;
+    const keys = pitchRack.querySelectorAll(".pitch-key");
+    keys.forEach((k, i) => k.classList.toggle("selected", i === idx));
+    if (previewSound) {
+      sound.playMarimba(idx, 0.18, 1.0);
+    }
+  }
+
+  function setMode(nextMode) {
+    mode = nextMode;
+    dragStartAnchor = null;
+    btnModeAim.classList.toggle("active", mode === "aim");
+    btnModeBuild.classList.toggle("active", mode === "build");
+    canvas.style.cursor = mode === "build" ? "cell" : "crosshair";
+  }
+
+  function loadLevel(idx, keepTitle = false) {
+    currentLevelIdx = idx;
+    level = LEVELS[idx];
+    aimAngleDeg = level.theodolite.defaultAngle;
+    aimPower = level.theodolite.defaultPower;
+    shots = 0;
+    remainingViaducts = level.viaductBudget;
+    viaducts = [];
+    balls = [];
+    waves = [];
+    particles = [];
+    bellPulse = 0;
+    sentries = level.sentries.map((s) => ({
+      ...s,
+      alert: 0,
+      pulse: 0,
+    }));
+
+    levelLabel.textContent = `${level.id}. ${level.name}`;
+    hintBanner.textContent = level.hint;
+    updateHUD();
+
+    if (!keepTitle) {
+      gameState = "playing";
+      hideAllOverlays();
+    }
+  }
+
+  function hideAllOverlays() {
+    overlayTitle.classList.remove("visible");
+    overlayLevels.classList.remove("visible");
+    overlayWin.classList.remove("visible");
+    overlayFail.classList.remove("visible");
+  }
+
+  function updateHUD() {
+    viaductBudgetEl.textContent = remainingViaducts;
+    shotsCountEl.textContent = shots;
+    angleReadoutEl.textContent = `${Math.round(-aimAngleDeg)}°`;
+  }
+
+  function renderLevelGrid() {
+    levelGrid.innerHTML = "";
+    LEVELS.forEach((lv, i) => {
+      const tile = document.createElement("button");
+      tile.className = "level-tile" + (i === currentLevelIdx ? " current" : "");
+      const stars = levelStars[lv.id] || 0;
+      const starStr = "★".repeat(stars) + "☆".repeat(3 - stars);
+      tile.innerHTML = `
+        <div class="level-num">SURVEY 0${lv.id}</div>
+        <div class="level-name">${lv.name}</div>
+        <div class="level-stars">${starStr}</div>
+      `;
+      tile.addEventListener("click", () => {
+        loadLevel(i);
+      });
+      levelGrid.appendChild(tile);
+    });
+  }
+
+  function fireMallet() {
+    if (gameState !== "playing") return;
+    const rad = (aimAngleDeg * Math.PI) / 180;
+    const speed = 260 + aimPower * (MAX_SPEED - 260);
+    const muzzleDist = 38;
+    const sx = level.theodolite.x + Math.cos(rad) * muzzleDist;
+    const sy = level.theodolite.y - 16 + Math.sin(rad) * muzzleDist;
+
+    balls = [
+      {
+        x: sx,
+        y: sy,
+        vx: Math.cos(rad) * speed,
+        vy: Math.sin(rad) * speed,
+        pitch: selectedPitch,
+        trail: [],
+        alive: true,
+        age: 0,
+      },
+    ];
+    shots++;
+    updateHUD();
+    sound.playFire();
+    spawnWave(sx, sy, 38, PITCHES[selectedPitch].color, 0.25);
+  }
+
+  function spawnWave(x, y, maxR, color, noisePower) {
+    waves.push({ x, y, r: 8, maxR, color, alpha: 0.9 });
+    // Alert sentries
+    if (noisePower > 0.05) {
+      sentries.forEach((s) => {
+        const d = Math.hypot(s.x - x, s.y - y);
+        if (d < s.hearingRadius + maxR * 0.45) {
+          const proximity = 1 - Math.min(1, d / (s.hearingRadius + maxR * 0.5));
+          const delta = noisePower * (0.45 + proximity * 0.85) * s.sensitivity;
+          s.alert = Math.min(1, s.alert + delta);
+          s.pulse = 1;
+          if (s.alert >= 1 && gameState === "playing") {
+            triggerFail();
+          }
+        }
+      });
+    }
+  }
+
+  function spawnParticles(x, y, color, count = 10) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 40 + Math.random() * 140;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 40,
+        life: 0.4 + Math.random() * 0.35,
+        maxLife: 0.75,
+        r: 2 + Math.random() * 2.5,
+        color,
+      });
+    }
+  }
+
+  function triggerWin() {
+    gameState = "win";
+    sound.playVictory();
+    const earned = shots <= level.parShots ? 3 : shots <= level.parShots + 1 ? 2 : 1;
+    levelStars[level.id] = Math.max(levelStars[level.id] || 0, earned);
+    document.getElementById("win-level-name").textContent = `${level.id}. ${level.name}`;
+    document.getElementById("win-stars").textContent = "★".repeat(earned) + "☆".repeat(3 - earned);
+    document.getElementById("win-stats").textContent =
+      `Completed in ${shots} mallet shot${shots === 1 ? "" : "s"} (Par: ${level.parShots}).`;
+    btnWinNext.style.display = currentLevelIdx < LEVELS.length - 1 ? "inline-flex" : "none";
+    overlayWin.classList.add("visible");
+  }
+
+  function triggerFail() {
+    gameState = "fail";
+    sound.playAlert();
+    overlayFail.classList.add("visible");
+  }
+
+  function getDampFactor(x, y) {
+    let f = 1.0;
+    for (const z of level.dampZones) {
+      if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) {
+        f = Math.min(f, z.dampFactor);
+      }
+    }
+    return f;
+  }
+
+  function findNearestAnchor(p, maxDist = 28) {
+    let best = null;
+    let bestD = maxDist;
+    for (const a of level.anchors) {
+      const d = Math.hypot(a.x - p.x, a.y - p.y);
+      if (d < bestD) {
+        bestD = d;
+        best = a;
+      }
+    }
+    return best;
+  }
+
+  function resolveSegmentCollision(ball, x1, y1, x2, y2, restitution, surfaceType) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < 1) return false;
+    let t = ((ball.x - x1) * dx + (ball.y - y1) * dy) / lenSq;
+    t = Math.max(0, Math.min(1, t));
+    const cx = x1 + t * dx;
+    const cy = y1 + t * dy;
+    const nx = ball.x - cx;
+    const ny = ball.y - cy;
+    const dist = Math.hypot(nx, ny);
+    if (dist < BALL_R && dist > 0.0001) {
+      const ux = nx / dist;
+      const uy = ny / dist;
+      ball.x = cx + ux * BALL_R;
+      ball.y = cy + uy * BALL_R;
+
+      const vn = ball.vx * ux + ball.vy * uy;
+      if (vn < 0) {
+        const bounce = surfaceType === "laser" ? Math.min(0.95, restitution + 0.08) : restitution;
+        ball.vx -= (1 + bounce) * vn * ux;
+        ball.vy -= (1 + bounce) * vn * uy;
+        // subtle friction
+        ball.vx *= 0.985;
+
+        const impactSpeed = Math.abs(vn);
+        if (impactSpeed > 70) {
+          const damp = getDampFactor(ball.x, ball.y);
+          const pInfo = PITCHES[ball.pitch];
+          const vol = Math.min(0.32, (impactSpeed / 520) * 0.3);
+          sound.playMarimba(ball.pitch, vol, damp);
+          const waveR = (45 + impactSpeed * 0.16) * pInfo.noise * damp;
+          const noise = Math.min(1.0, (impactSpeed / 420) * pInfo.noise * damp);
+          spawnWave(cx, cy, waveR, pInfo.color, noise);
+          spawnParticles(cx, cy, surfaceType === "laser" ? "#4ee6d4" : pInfo.color, 6);
+        }
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function updatePhysics(dt) {
+    time += dt;
+    bellPulse = Math.max(0, bellPulse - dt * 2.2);
+
+    // Update waves
+    for (let i = waves.length - 1; i >= 0; i--) {
+      const w = waves[i];
+      w.r += (w.maxR - w.r) * Math.min(1, dt * 7.5) + dt * 40;
+      w.alpha -= dt * 1.45;
+      if (w.alpha <= 0) waves.splice(i, 1);
+    }
+
+    // Update particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 260 * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+
+    // Cool down sentry alert slowly
+    sentries.forEach((s) => {
+      s.pulse = Math.max(0, s.pulse - dt * 3);
+      if (gameState === "playing") {
+        s.alert = Math.max(0, s.alert - dt * 0.08);
+      }
+    });
+
+    if (gameState !== "playing") return;
+
+    const substeps = 3;
+    const sdt = dt / substeps;
+
+    for (const ball of balls) {
+      if (!ball.alive) continue;
+      ball.age += dt;
+      const pInfo = PITCHES[ball.pitch];
+
+      for (let s = 0; s < substeps; s++) {
+        ball.vy += GRAVITY * sdt;
+        ball.x += ball.vx * sdt;
+        ball.y += ball.vy * sdt;
+
+        // Slight acoustic air drag inside damp zones
+        const damp = getDampFactor(ball.x, ball.y);
+        if (damp < 1) {
+          ball.vx *= 1 - 0.14 * sdt;
+          ball.vy *= 1 - 0.14 * sdt;
+        }
+
+        // Platform collisions (AABB)
+        for (const pl of level.platforms) {
+          const cx = Math.max(pl.x, Math.min(ball.x, pl.x + pl.w));
+          const cy = Math.max(pl.y, Math.min(ball.y, pl.y + pl.h));
+          const nx = ball.x - cx;
+          const ny = ball.y - cy;
+          const dist = Math.hypot(nx, ny);
+          if (dist < BALL_R && dist > 0.0001) {
+            const ux = nx / dist;
+            const uy = ny / dist;
+            ball.x = cx + ux * BALL_R;
+            ball.y = cy + uy * BALL_R;
+            const vn = ball.vx * ux + ball.vy * uy;
+            if (vn < 0) {
+              ball.vx -= (1 + pInfo.bounce) * vn * ux;
+              ball.vy -= (1 + pInfo.bounce) * vn * uy;
+              ball.vx *= 0.985;
+              const impactSpeed = Math.abs(vn);
+              if (impactSpeed > 65) {
+                const vol = Math.min(0.32, (impactSpeed / 520) * 0.3);
+                sound.playMarimba(ball.pitch, vol, damp);
+                const waveR = (50 + impactSpeed * 0.17) * pInfo.noise * damp;
+                const noise = Math.min(1.0, (impactSpeed / 400) * pInfo.noise * damp);
+                spawnWave(cx, cy, waveR, pInfo.color, noise);
+                spawnParticles(cx, cy, pInfo.color, 7);
+              }
+            }
+          }
+        }
+
+        // Laser viaduct segment collisions
+        for (const v of viaducts) {
+          resolveSegmentCollision(ball, v.x1, v.y1, v.x2, v.y2, pInfo.bounce, "laser");
+        }
+
+        // Bell check
+        const b = level.bell;
+        const db = Math.hypot(ball.x - b.x, ball.y - b.y);
+        if (db < b.r + BALL_R) {
+          bellPulse = 1;
+          if (b.requiredPitch === null || b.requiredPitch === ball.pitch) {
+            spawnWave(b.x, b.y, 130, "#4ee6d4", 0);
+            spawnParticles(b.x, b.y, "#f2cf8b", 22);
+            triggerWin();
+            ball.alive = false;
+            break;
+          } else {
+            // Wrong pitch bounce
+            const ux = (ball.x - b.x) / (db || 1);
+            const uy = (ball.y - b.y) / (db || 1);
+            ball.x = b.x + ux * (b.r + BALL_R);
+            ball.y = b.y + uy * (b.r + BALL_R);
+            ball.vx = ux * 240;
+            ball.vy = uy * 240 - 80;
+            sound.playBellWrongPitch();
+            spawnWave(b.x, b.y, 70, "#f06d64", 0.3);
+          }
+        }
+      }
+
+      ball.trail.push({ x: ball.x, y: ball.y });
+      if (ball.trail.length > 22) ball.trail.shift();
+
+      if (ball.y > WORLD_H + 80 || ball.x < -80 || ball.x > WORLD_W + 80 || ball.age > 12) {
+        ball.alive = false;
+      }
+    }
+  }
+
+  function draw() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    ctx.clearRect(0, 0, rect.width, rect.height);
+
+    ctx.save();
+    ctx.translate(viewOffsetX, viewOffsetY);
+    ctx.scale(viewScale, viewScale);
+
+    // Blueprint grid background
+    ctx.fillStyle = "#121b27";
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    ctx.strokeStyle = "rgba(217, 168, 92, 0.06)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= WORLD_W; x += 40) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, WORLD_H);
+      ctx.stroke();
+    }
+    for (let y = 0; y <= WORLD_H; y += 40) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(WORLD_W, y);
+      ctx.stroke();
+    }
+
+    // Fine border
+    ctx.strokeStyle = "rgba(217, 168, 92, 0.25)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(1, 1, WORLD_W - 2, WORLD_H - 2);
+
+    if (!level) {
+      ctx.restore();
+      return;
+    }
+
+    // Acoustic dampness zones (velvet/moss)
+    for (const z of level.dampZones) {
+      const grad = ctx.createLinearGradient(z.x, z.y, z.x, z.y + z.h);
+      grad.addColorStop(0, "rgba(78, 154, 120, 0.14)");
+      grad.addColorStop(1, "rgba(78, 154, 120, 0.30)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(z.x, z.y, z.w, z.h);
+
+      ctx.strokeStyle = "rgba(110, 210, 165, 0.45)";
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(z.x, z.y, z.w, z.h);
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = "rgba(155, 232, 196, 0.72)";
+      ctx.font = "600 10px ui-monospace, monospace";
+      ctx.fillText("DAMP ZONE", z.x + 8, z.y + 15);
+    }
+
+    // Platforms
+    for (const pl of level.platforms) {
+      const grad = ctx.createLinearGradient(pl.x, pl.y, pl.x, pl.y + pl.h);
+      grad.addColorStop(0, "#314258");
+      grad.addColorStop(1, "#1e2938");
+      ctx.fillStyle = grad;
+      ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
+      ctx.strokeStyle = "rgba(217, 168, 92, 0.45)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
+      // Top brass trim
+      ctx.fillStyle = "rgba(242, 207, 139, 0.5)";
+      ctx.fillRect(pl.x, pl.y, pl.w, 3);
+    }
+
+    // Laser Viaduct anchors
+    for (const a of level.anchors) {
+      const glow = 0.5 + 0.3 * Math.sin(time * 4 + a.x);
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, mode === "build" ? 10 : 7, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(78, 230, 212, ${mode === "build" ? 0.35 + glow * 0.25 : 0.22})`;
+      ctx.fill();
+      ctx.strokeStyle = "#4ee6d4";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, 3, 0, Math.PI * 2);
+      ctx.fillStyle = "#eafffd";
+      ctx.fill();
+    }
+
+    // Constructed Laser Viaducts
+    for (const v of viaducts) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(78, 230, 212, 0.28)";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(v.x1, v.y1);
+      ctx.lineTo(v.x2, v.y2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#4ee6d4";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(v.x1, v.y1);
+      ctx.lineTo(v.x2, v.y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Drag preview for laser viaduct
+    if (mode === "build" && dragStartAnchor) {
+      const snap = findNearestAnchor(pointerWorld, 30);
+      const tx = snap ? snap.x : pointerWorld.x;
+      const ty = snap ? snap.y : pointerWorld.y;
+      ctx.strokeStyle = "rgba(78, 230, 212, 0.7)";
+      ctx.setLineDash([8, 6]);
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(dragStartAnchor.x, dragStartAnchor.y);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Sentries
+    for (const s of sentries) {
+      // Hearing radius
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.hearingRadius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(240, 109, 100, ${0.04 + s.alert * 0.14})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(240, 109, 100, ${0.28 + s.alert * 0.5})`;
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Body
+      const r = 18 + s.pulse * 4;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = "#261b24";
+      ctx.fill();
+      ctx.strokeStyle = s.alert > 0.5 ? "#ff6b61" : "#d9a85c";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Alert ring arc
+      if (s.alert > 0.01) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * s.alert);
+        ctx.strokeStyle = "#f06d64";
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+      }
+
+      // Ear / Eye symbol
+      ctx.fillStyle = s.alert > 0.4 ? "#ff8278" : "#f2cf8b";
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Resonance Bell (Target)
+    const b = level.bell;
+    const bellColor = b.requiredPitch !== null ? PITCHES[b.requiredPitch].color : "#f2cf8b";
+    const br = b.r + bellPulse * 8;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, br + 12, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(242, 207, 139, 0.12)";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, br, 0, Math.PI * 2);
+    ctx.fillStyle = "#1c2838";
+    ctx.fill();
+    ctx.strokeStyle = bellColor;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    ctx.fillStyle = bellColor;
+    ctx.font = "700 13px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(b.requiredPitch !== null ? PITCHES[b.requiredPitch].name : "ANY", b.x, b.y);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+
+    // Trajectory Preview (when aiming)
+    if (gameState === "playing" && mode === "aim") {
+      const rad = (aimAngleDeg * Math.PI) / 180;
+      const speed = 260 + aimPower * (MAX_SPEED - 260);
+      let px = level.theodolite.x + Math.cos(rad) * 38;
+      let py = level.theodolite.y - 16 + Math.sin(rad) * 38;
+      let pvx = Math.cos(rad) * speed;
+      let pvy = Math.sin(rad) * speed;
+      ctx.fillStyle = PITCHES[selectedPitch].color;
+      for (let i = 0; i < 18; i++) {
+        const dt = 0.05;
+        pvy += GRAVITY * dt;
+        px += pvx * dt;
+        py += pvy * dt;
+        ctx.globalAlpha = Math.max(0.08, 0.72 - i * 0.038);
+        ctx.beginPath();
+        ctx.arc(px, py, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Theodolite (Brass Launcher)
+    const tx = level.theodolite.x;
+    const ty = level.theodolite.y;
+    // Tripod legs
+    ctx.strokeStyle = "#b88944";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(tx, ty - 14);
+    ctx.lineTo(tx - 18, ty + 28);
+    ctx.moveTo(tx, ty - 14);
+    ctx.lineTo(tx + 18, ty + 28);
+    ctx.stroke();
+
+    // Barrel
+    ctx.save();
+    ctx.translate(tx, ty - 16);
+    ctx.rotate((aimAngleDeg * Math.PI) / 180);
+    ctx.fillStyle = "#d9a85c";
+    ctx.fillRect(-10, -8, 46, 16);
+    ctx.strokeStyle = "#f2cf8b";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-10, -8, 46, 16);
+    // Muzzle ring
+    ctx.fillStyle = PITCHES[selectedPitch].color;
+    ctx.fillRect(30, -9, 6, 18);
+    ctx.restore();
+
+    // Hub
+    ctx.beginPath();
+    ctx.arc(tx, ty - 16, 12, 0, Math.PI * 2);
+    ctx.fillStyle = "#261d12";
+    ctx.fill();
+    ctx.strokeStyle = "#f2cf8b";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Acoustic waves
+    for (const w of waves) {
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+      ctx.strokeStyle = w.color;
+      ctx.globalAlpha = Math.max(0, w.alpha);
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Active balls
+    for (const ball of balls) {
+      const col = PITCHES[ball.pitch].color;
+      // Trail
+      for (let i = 0; i < ball.trail.length; i++) {
+        const pt = ball.trail[i];
+        ctx.globalAlpha = (i / ball.trail.length) * 0.45;
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, BALL_R * (0.35 + 0.5 * (i / ball.trail.length)), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, BALL_R, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Particles
+    for (const pt of particles) {
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+  }
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.033, (now - lastTime) / 1000);
+    lastTime = now;
+    updatePhysics(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // Input listeners
+  canvas.addEventListener("pointerdown", (e) => {
+    if (gameState !== "playing") return;
+    sound.ensureContext();
+    const p = clientToWorld(e.clientX, e.clientY);
+    pointerWorld = p;
+    if (mode === "aim") {
+      draggingAim = true;
+      updateAimFromPointer(p);
+    } else if (mode === "build") {
+      const anchor = findNearestAnchor(p, 30);
+      if (anchor && remainingViaducts > 0) {
+        dragStartAnchor = anchor;
+      }
+    }
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    const p = clientToWorld(e.clientX, e.clientY);
+    pointerWorld = p;
+    if (draggingAim && mode === "aim" && gameState === "playing") {
+      updateAimFromPointer(p);
+    }
+  });
+
+  window.addEventListener("pointerup", () => {
+    if (draggingAim) {
+      draggingAim = false;
+    }
+    if (mode === "build" && dragStartAnchor) {
+      const endAnchor = findNearestAnchor(pointerWorld, 30);
+      if (endAnchor && endAnchor !== dragStartAnchor && remainingViaducts > 0) {
+        viaducts.push({
+          x1: dragStartAnchor.x,
+          y1: dragStartAnchor.y,
+          x2: endAnchor.x,
+          y2: endAnchor.y,
+        });
+        remainingViaducts--;
+        updateHUD();
+        sound.playViaductBuild();
+      }
+      dragStartAnchor = null;
+    }
+  });
+
+  function updateAimFromPointer(p) {
+    const dx = p.x - level.theodolite.x;
+    const dy = p.y - (level.theodolite.y - 16);
+    const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+    aimAngleDeg = Math.max(-86, Math.min(20, angle));
+    const dist = Math.hypot(dx, dy);
+    aimPower = Math.max(0.18, Math.min(1, dist / 280));
+    updateHUD();
+  }
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key >= "1" && e.key <= "6") {
+      selectPitch(parseInt(e.key, 10) - 1, true);
+    } else if (e.code === "Space") {
+      e.preventDefault();
+      if (gameState === "playing") fireMallet();
+    } else if (e.key.toLowerCase() === "a") {
+      setMode("aim");
+    } else if (e.key.toLowerCase() === "b") {
+      setMode("build");
+    } else if (e.key.toLowerCase() === "r") {
+      if (gameState !== "title") loadLevel(currentLevelIdx);
+    } else if (e.key.toLowerCase() === "m") {
+      const muted = sound.toggleMute();
+      btnMute.textContent = muted ? "Muted" : "Audio On";
+    }
+  });
+
+  // UI Buttons
+  btnStart.addEventListener("click", () => {
+    sound.ensureContext();
+    loadLevel(0);
+  });
+
+  btnLevels.addEventListener("click", () => {
+    renderLevelGrid();
+    overlayLevels.classList.add("visible");
+  });
+
+  btnCloseLevels.addEventListener("click", () => {
+    overlayLevels.classList.remove("visible");
+  });
+
+  btnReset.addEventListener("click", () => loadLevel(currentLevelIdx));
+
+  btnMute.addEventListener("click", () => {
+    const muted = sound.toggleMute();
+    btnMute.textContent = muted ? "Muted" : "Audio On";
+  });
+
+  btnModeAim.addEventListener("click", () => setMode("aim"));
+  btnModeBuild.addEventListener("click", () => setMode("build"));
+  btnClearViaducts.addEventListener("click", () => {
+    viaducts = [];
+    remainingViaducts = level.viaductBudget;
+    updateHUD();
+  });
+
+  btnFire.addEventListener("click", () => {
+    sound.ensureContext();
+    fireMallet();
+  });
+
+  btnWinRetry.addEventListener("click", () => loadLevel(currentLevelIdx));
+  btnWinNext.addEventListener("click", () => {
+    if (currentLevelIdx < LEVELS.length - 1) {
+      loadLevel(currentLevelIdx + 1);
+    }
+  });
+  btnFailRetry.addEventListener("click", () => loadLevel(currentLevelIdx));
+
+  window.addEventListener("resize", resize);
+
+  // Boot
+  buildPitchRack();
+  resize();
+  loadLevel(0, true);
+  requestAnimationFrame(loop);
+})();

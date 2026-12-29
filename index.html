@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marimba Theodolite</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Top HUD -->
+    <header id="hud-top">
+      <div class="hud-group">
+        <button id="btn-levels" class="hud-btn" title="Level Select">Levels</button>
+        <div class="title-badge">
+          <span class="game-mini-title">MARIMBA THEODOLITE</span>
+          <span id="level-label">1. First Sighting</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-stats">
+        <div class="stat-pill" title="Remaining Laser Viaduct Segments">
+          <span class="stat-icon">◈</span>
+          <span id="viaduct-budget">0</span>
+        </div>
+        <div class="stat-pill" title="Mallet Shots Taken">
+          <span class="stat-icon">◉</span>
+          <span id="shots-count">0</span>
+        </div>
+        <div class="stat-pill" title="Theodolite Angle">
+          <span class="stat-icon">∠</span>
+          <span id="angle-readout">32°</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <button id="btn-reset" class="hud-btn" title="Reset Level (R)">Reset</button>
+        <button id="btn-mute" class="hud-btn" title="Toggle Audio (M)">Audio On</button>
+      </div>
+    </header>
+
+    <!-- Main Canvas Container -->
+    <main id="canvas-wrap">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Subtle floating hint -->
+      <div id="hint-banner"></div>
+
+      <!-- Title Overlay -->
+      <div id="overlay-title" class="overlay visible">
+        <div class="overlay-card title-card">
+          <div class="crest">
+            <span class="crest-line"></span>
+            <span class="crest-sym">✦</span>
+            <span class="crest-line"></span>
+          </div>
+          <h1>MARIMBA<br />THEODOLITE</h1>
+          <p class="subtitle">
+            Sight the brass theodolite, tune your mallet pitch, construct laser viaducts, and slip resonant chimes past sound-sensitive sentries.
+          </p>
+          <button id="btn-start" class="primary-btn">Begin Survey</button>
+          <div class="legend-row">
+            <span><strong>1–6</strong> Mallet Pitch</span>
+            <span><strong>A</strong> Aim</span>
+            <span><strong>B</strong> Laser Viaduct</span>
+            <span><strong>Space</strong> Fire</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Select Overlay -->
+      <div id="overlay-levels" class="overlay">
+        <div class="overlay-card levels-card">
+          <div class="card-header">
+            <h2>Survey Atlas</h2>
+            <button id="btn-close-levels" class="hud-btn">Close</button>
+          </div>
+          <div id="level-grid"></div>
+        </div>
+      </div>
+
+      <!-- Level Complete Overlay -->
+      <div id="overlay-win" class="overlay">
+        <div class="overlay-card result-card">
+          <div class="result-badge win-badge">RESONANCE ACHIEVED</div>
+          <h2 id="win-level-name">Level Complete</h2>
+          <div id="win-stars" class="stars">★★★</div>
+          <p id="win-stats" class="result-sub"></p>
+          <div class="btn-row">
+            <button id="btn-win-retry" class="hud-btn">Replay</button>
+            <button id="btn-win-next" class="primary-btn">Next Survey</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sentry Alert Overlay -->
+      <div id="overlay-fail" class="overlay">
+        <div class="overlay-card result-card">
+          <div class="result-badge fail-badge">SENTRY ALERTED</div>
+          <h2>Echo Detected</h2>
+          <p class="result-sub">
+            A sound-sensitive sentry heard your mallet strike. Try a lower power, higher dampness path, or route through velvet zones.
+          </p>
+          <div class="btn-row">
+            <button id="btn-fail-retry" class="primary-btn">Try Again</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Toolbar: Mode + Mallet Pitch Keys -->
+    <footer id="hud-bottom">
+      <div class="mode-group">
+        <button id="btn-mode-aim" class="mode-btn active" title="Aim Theodolite (A)">
+          <span class="keycap">A</span> Aim
+        </button>
+        <button id="btn-mode-build" class="mode-btn" title="Build Laser Viaduct (B)">
+          <span class="keycap">B</span> Viaduct
+        </button>
+        <button id="btn-clear-viaducts" class="hud-btn subtle" title="Clear Constructed Beams">
+          Clear Beams
+        </button>
+      </div>
+
+      <div id="pitch-rack" aria-label="Mallet Pitch Selector"></div>
+
+      <div class="fire-group">
+        <button id="btn-fire" class="primary-btn fire-btn" title="Fire Mallet Orb (Space)">
+          Fire <span class="keycap dark">Space</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

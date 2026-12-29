@@ -276,7 +276,7 @@
         const d = Math.hypot(s.x - x, s.y - y);
         if (d < s.hearingRadius + maxR * 0.45) {
           const proximity = 1 - Math.min(1, d / (s.hearingRadius + maxR * 0.5));
-          const delta = noisePower * (0.45 + proximity * 0.85) * s.sensitivity;
+          const delta = noisePower * (0.38 + proximity * 0.78) * s.sensitivity;
           s.alert = Math.min(1, s.alert + delta);
           s.pulse = 1;
           if (s.alert >= 1 && gameState === "playing") {
@@ -420,10 +420,11 @@
     time += dt;
     bellPulse = Math.max(0, bellPulse - dt * 2.2);
 
-    // Smooth continuous keyboard rotation & power adjustment
+    // Smooth continuous keyboard rotation & power adjustment (hold Shift for fine aim)
     if (gameState === "playing") {
-      const rotSpeed = 58; // deg/s
-      const pwrSpeed = 0.55; // units/s
+      const fine = heldKeys.has("ShiftLeft") || heldKeys.has("ShiftRight") ? 0.42 : 1.0;
+      const rotSpeed = 58 * fine; // deg/s
+      const pwrSpeed = 0.55 * fine; // units/s
       let changed = false;
       if (heldKeys.has("ArrowLeft") || heldKeys.has("KeyQ")) {
         aimAngleDeg = Math.max(-86, aimAngleDeg - rotSpeed * dt);
@@ -475,7 +476,7 @@
         s.y = s.axis === "y" ? s.baseY + offset : s.baseY;
       }
       if (gameState === "playing") {
-        s.alert = Math.max(0, s.alert - dt * 0.08);
+        s.alert = Math.max(0, s.alert - dt * 0.11);
       }
     });
     if (alertBarFillEl) {
@@ -999,12 +1000,12 @@
       let pvx = Math.cos(rad) * speed;
       let pvy = Math.sin(rad) * speed;
       ctx.fillStyle = PITCHES[selectedPitch].color;
-      for (let i = 0; i < 18; i++) {
-        const dt = 0.05;
+      for (let i = 0; i < 26; i++) {
+        const dt = 0.048;
         pvy += GRAVITY * dt;
         px += pvx * dt;
         py += pvy * dt;
-        ctx.globalAlpha = Math.max(0.08, 0.72 - i * 0.038);
+        ctx.globalAlpha = Math.max(0.08, 0.78 - i * 0.028);
         ctx.beginPath();
         ctx.arc(px, py, 3, 0, Math.PI * 2);
         ctx.fill();

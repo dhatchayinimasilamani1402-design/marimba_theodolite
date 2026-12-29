@@ -577,6 +577,36 @@
     ctx.lineWidth = 2;
     ctx.strokeRect(1, 1, WORLD_W - 2, WORLD_H - 2);
 
+    // Phase 5: Theodolite Sight-Angle Line to Resonance Bell
+    if (level && gameState === "playing") {
+      const tx0 = level.theodolite.x;
+      const ty0 = level.theodolite.y - 16;
+      const bx0 = level.bell.x;
+      const by0 = level.bell.y;
+      const sightAngle = Math.round((-Math.atan2(by0 - ty0, bx0 - tx0) * 180) / Math.PI);
+      const sightDist = Math.round(Math.hypot(bx0 - tx0, by0 - ty0));
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(242, 207, 139, 0.16)";
+      ctx.setLineDash([4, 8]);
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(tx0, ty0);
+      ctx.lineTo(bx0, by0);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Midpoint sight-angle calibration tag
+      const mx = (tx0 + bx0) * 0.5;
+      const my = (ty0 + by0) * 0.5 - 10;
+      ctx.fillStyle = "rgba(242, 207, 139, 0.52)";
+      ctx.font = "600 10px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`SIGHT ${sightAngle}° · ${sightDist}m`, mx, my);
+      ctx.textAlign = "left";
+      ctx.restore();
+    }
+
     if (!level) {
       ctx.restore();
       return;
@@ -745,14 +775,33 @@
       ctx.fill();
     }
 
-    // Resonance Bell (Target)
+    // Resonance Bell (Target) with Mallet-Pitch Synchronization indicator
     const b = level.bell;
+    const pitchSynced = b.requiredPitch === null || b.requiredPitch === selectedPitch;
     const bellColor = b.requiredPitch !== null ? PITCHES[b.requiredPitch].color : "#f2cf8b";
     const br = b.r + bellPulse * 8;
+
+    // Sync halo
     ctx.beginPath();
-    ctx.arc(b.x, b.y, br + 12, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(242, 207, 139, 0.12)";
+    ctx.arc(b.x, b.y, br + 12 + (pitchSynced ? Math.sin(time * 5) * 3 : 0), 0, Math.PI * 2);
+    ctx.fillStyle = pitchSynced ? "rgba(78, 230, 212, 0.12)" : "rgba(240, 109, 100, 0.08)";
     ctx.fill();
+
+    // Sync status ring
+    if (b.requiredPitch !== null) {
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, br + 10, 0, Math.PI * 2);
+      ctx.strokeStyle = pitchSynced ? "#4ee6d4" : "rgba(240, 109, 100, 0.55)";
+      ctx.setLineDash(pitchSynced ? [] : [4, 4]);
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = pitchSynced ? "#4ee6d4" : "#f06d64";
+      ctx.font = "700 9px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(pitchSynced ? "SYNCED" : "TUNE " + PITCHES[b.requiredPitch].name, b.x, b.y - br - 16);
+    }
 
     ctx.beginPath();
     ctx.arc(b.x, b.y, br, 0, Math.PI * 2);
@@ -1029,6 +1078,18 @@
       if (gameState === "playing" && viaducts.length > 0) {
         viaducts.pop();
         remainingViaducts++;
+        updateHUD();
+      }
+    } else if (e.key.toLowerCase() === "c") {
+      // Theodolite Calibration: align sight angle toward Resonance Bell & sync pitch if locked
+      if (gameState === "playing" && level) {
+        const dx = level.bell.x - level.theodolite.x;
+        const dy = level.bell.y - (level.theodolite.y - 16);
+        const directAngle = (Math.atan2(dy, dx) * 180) / Math.PI;
+        aimAngleDeg = Math.max(-86, Math.min(20, directAngle - 22));
+        if (level.bell.requiredPitch !== null) {
+          selectPitch(level.bell.requiredPitch, true);
+        }
         updateHUD();
       }
     } else if (e.key.toLowerCase() === "r") {

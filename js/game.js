@@ -482,11 +482,39 @@
     ctx.translate(viewOffsetX, viewOffsetY);
     ctx.scale(viewScale, viewScale);
 
-    // Blueprint grid background
-    ctx.fillStyle = "#121b27";
+    // Atmospheric percussion amphitheater backdrop
+    const bgGrad = ctx.createRadialGradient(WORLD_W * 0.5, WORLD_H * 0.2, 40, WORLD_W * 0.5, WORLD_H * 0.5, WORLD_W * 0.72);
+    bgGrad.addColorStop(0, "#1c2b3e");
+    bgGrad.addColorStop(0.6, "#121b27");
+    bgGrad.addColorStop(1, "#0b1119");
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-    ctx.strokeStyle = "rgba(217, 168, 92, 0.06)";
+    // Distant amphitheater acoustic arches
+    ctx.save();
+    for (let i = 0; i < 3; i++) {
+      const rx = 260 + i * 165;
+      const ry = 210 + i * 115;
+      ctx.beginPath();
+      ctx.ellipse(WORLD_W * 0.5, WORLD_H + 40, rx, ry, 0, Math.PI, 0);
+      ctx.strokeStyle = `rgba(217, 168, 92, ${0.09 - i * 0.02})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Silhouette organ / marimba resonator pipes in the far back
+    ctx.fillStyle = "rgba(10, 16, 24, 0.55)";
+    for (let x = 35; x < WORLD_W; x += 58) {
+      const h = 110 + Math.sin(x * 0.015) * 45 + ((x * 7) % 28);
+      ctx.fillRect(x, 0, 20, h);
+      ctx.fillStyle = "rgba(217, 168, 92, 0.07)";
+      ctx.fillRect(x, h - 4, 20, 4);
+      ctx.fillStyle = "rgba(10, 16, 24, 0.55)";
+    }
+    ctx.restore();
+
+    // Subtle blueprint survey grid
+    ctx.strokeStyle = "rgba(217, 168, 92, 0.055)";
     ctx.lineWidth = 1;
     for (let x = 0; x <= WORLD_W; x += 40) {
       ctx.beginPath();
@@ -499,6 +527,24 @@
       ctx.moveTo(0, y);
       ctx.lineTo(WORLD_W, y);
       ctx.stroke();
+    }
+
+    // Chasm abyss & rising acoustic mist along the bottom
+    const chasmGrad = ctx.createLinearGradient(0, WORLD_H - 110, 0, WORLD_H);
+    chasmGrad.addColorStop(0, "rgba(7, 11, 16, 0)");
+    chasmGrad.addColorStop(0.55, "rgba(7, 11, 16, 0.55)");
+    chasmGrad.addColorStop(1, "rgba(4, 7, 11, 0.92)");
+    ctx.fillStyle = chasmGrad;
+    ctx.fillRect(0, WORLD_H - 110, WORLD_W, 110);
+
+    // Subtle drifting mist wisps in the chasm
+    ctx.fillStyle = "rgba(78, 230, 212, 0.035)";
+    for (let i = 0; i < 4; i++) {
+      const mx = ((i * 310 + time * (12 + i * 3)) % (WORLD_W + 260)) - 130;
+      const my = WORLD_H - 22 - (i % 2) * 16;
+      ctx.beginPath();
+      ctx.ellipse(mx, my, 120, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Fine border
@@ -530,19 +576,57 @@
       ctx.fillText("DAMP ZONE", z.x + 8, z.y + 15);
     }
 
-    // Platforms
+    // Architectural Walkways & Chasm Support Columns
     for (const pl of level.platforms) {
+      // Twin support pillars descending into the chasm for horizontal walkways
+      if (pl.w >= 110 && pl.y + pl.h < WORLD_H) {
+        const colW = 14;
+        const leftCol = pl.x + 18;
+        const rightCol = pl.x + pl.w - 18 - colW;
+        [leftCol, rightCol].forEach((cx) => {
+          const colGrad = ctx.createLinearGradient(cx, pl.y + pl.h, cx, WORLD_H);
+          colGrad.addColorStop(0, "rgba(28, 39, 53, 0.92)");
+          colGrad.addColorStop(1, "rgba(10, 15, 22, 0.2)");
+          ctx.fillStyle = colGrad;
+          ctx.fillRect(cx, pl.y + pl.h, colW, WORLD_H - (pl.y + pl.h));
+          ctx.strokeStyle = "rgba(217, 168, 92, 0.16)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(cx, pl.y + pl.h, colW, WORLD_H - (pl.y + pl.h));
+        });
+      }
+
       const grad = ctx.createLinearGradient(pl.x, pl.y, pl.x, pl.y + pl.h);
-      grad.addColorStop(0, "#314258");
-      grad.addColorStop(1, "#1e2938");
+      grad.addColorStop(0, "#354860");
+      grad.addColorStop(0.5, "#263446");
+      grad.addColorStop(1, "#18212e");
       ctx.fillStyle = grad;
       ctx.fillRect(pl.x, pl.y, pl.w, pl.h);
-      ctx.strokeStyle = "rgba(217, 168, 92, 0.45)";
+
+      // Subtle stone joint lines
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+      ctx.lineWidth = 1;
+      for (let jx = pl.x + 48; jx < pl.x + pl.w - 10; jx += 48) {
+        ctx.beginPath();
+        ctx.moveTo(jx, pl.y + 4);
+        ctx.lineTo(jx, pl.y + pl.h - 2);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "rgba(217, 168, 92, 0.48)";
       ctx.lineWidth = 1.5;
       ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
-      // Top brass trim
-      ctx.fillStyle = "rgba(242, 207, 139, 0.5)";
+
+      // Top brass rail trim
+      ctx.fillStyle = "rgba(242, 207, 139, 0.62)";
       ctx.fillRect(pl.x, pl.y, pl.w, 3);
+
+      // Corner brass rivets
+      ctx.fillStyle = "rgba(242, 207, 139, 0.7)";
+      [[pl.x + 7, pl.y + 9], [pl.x + pl.w - 7, pl.y + 9]].forEach(([rx, ry]) => {
+        ctx.beginPath();
+        ctx.arc(rx, ry, 2, 0, Math.PI * 2);
+        ctx.fill();
+      });
     }
 
     // Laser Viaduct anchors
@@ -683,9 +767,38 @@
       ctx.globalAlpha = 1;
     }
 
-    // Theodolite (Brass Launcher)
+    // Theodolite Node (Brass Surveyor Instrument + Protractor Arc)
     const tx = level.theodolite.x;
     const ty = level.theodolite.y;
+
+    // Soft brass node halo
+    const nodeGlow = ctx.createRadialGradient(tx, ty - 16, 8, tx, ty - 16, 62);
+    nodeGlow.addColorStop(0, "rgba(217, 168, 92, 0.20)");
+    nodeGlow.addColorStop(1, "rgba(217, 168, 92, 0)");
+    ctx.fillStyle = nodeGlow;
+    ctx.beginPath();
+    ctx.arc(tx, ty - 16, 62, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Engraved protractor arc
+    ctx.save();
+    ctx.translate(tx, ty - 16);
+    ctx.beginPath();
+    ctx.arc(0, 0, 50, -Math.PI * 0.5, Math.PI * 0.14);
+    ctx.strokeStyle = "rgba(242, 207, 139, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    for (let deg = -90; deg <= 20; deg += 15) {
+      const r = (deg * Math.PI) / 180;
+      const inner = deg % 30 === 0 ? 43 : 46;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(r) * inner, Math.sin(r) * inner);
+      ctx.lineTo(Math.cos(r) * 51, Math.sin(r) * 51);
+      ctx.strokeStyle = deg % 30 === 0 ? "rgba(242, 207, 139, 0.65)" : "rgba(242, 207, 139, 0.3)";
+      ctx.stroke();
+    }
+    ctx.restore();
+
     // Tripod legs
     ctx.strokeStyle = "#b88944";
     ctx.lineWidth = 4;
@@ -694,6 +807,12 @@
     ctx.lineTo(tx - 18, ty + 28);
     ctx.moveTo(tx, ty - 14);
     ctx.lineTo(tx + 18, ty + 28);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(242, 207, 139, 0.5)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(tx - 11, ty + 10);
+    ctx.lineTo(tx + 11, ty + 10);
     ctx.stroke();
 
     // Barrel
@@ -705,7 +824,10 @@
     ctx.strokeStyle = "#f2cf8b";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(-10, -8, 46, 16);
-    // Muzzle ring
+    // Sighting scope detail
+    ctx.fillStyle = "#2b2114";
+    ctx.fillRect(-2, -12, 22, 4);
+    // Pitch-tuned muzzle ring
     ctx.fillStyle = PITCHES[selectedPitch].color;
     ctx.fillRect(30, -9, 6, 18);
     ctx.restore();
@@ -718,6 +840,10 @@
     ctx.strokeStyle = "#f2cf8b";
     ctx.lineWidth = 2.5;
     ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(tx, ty - 16, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = PITCHES[selectedPitch].color;
+    ctx.fill();
 
     // Acoustic waves
     if (settings.showWaves) {
